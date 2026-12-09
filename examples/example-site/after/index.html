@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Ridgeway Coffee Roasters in Ridgeway, Vermont. Small-batch coffee roasted on Tuesdays, with lot notes and collection on Fridays."
+    />
+    <title>Ridgeway Coffee Roasters · Roasted Tuesdays in Vermont</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="top-strip">
+      <div class="wrap top-strip-inner">
+        <span>Roasted Tuesdays, 6am</span>
+        <span>Orders close Thursday, 18:00</span>
+        <span>Collection Friday, 8:00 to 16:00</span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="/" aria-label="Ridgeway Coffee Roasters, home">
+          <span class="wordmark-name">Ridgeway</span>
+          <span class="wordmark-sub">Coffee Roasters · Vermont</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#week">This week</a>
+          <a href="#story">The roastery</a>
+          <a href="#visit">Visit</a>
+        </nav>
+        <button class="basket" type="button" id="basket-button">
+          Basket <span id="basket-count" aria-live="polite">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Lot 14 / Huila, Colombia</p>
+          <h1 id="hero-title">Coffee roasted on Tuesdays, ground for your kitchen.</h1>
+          <p class="lede">
+            We roast twelve kilos at a time in a drum roaster behind the shop. Each lot is
+            cupped before it goes on the shelf. If it is not ready, we do not sell it.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#week">Shop this week's lot</a>
+            <a class="text-link" href="#story">Read the lot notes</a>
+          </div>
+          <dl class="hero-facts">
+            <div>
+              <dt>Roast day</dt>
+              <dd>Tuesday, 6am</dd>
+            </div>
+            <div>
+              <dt>Batch size</dt>
+              <dd>12 kg</dd>
+            </div>
+            <div>
+              <dt>Collection</dt>
+              <dd>Friday, 8am</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="lot-card" aria-label="This week's featured lot">
+          <div class="bag" aria-hidden="true">
+            <span class="bag-label">Ridgeway</span>
+            <span class="bag-lot">Lot 14</span>
+            <span class="bag-origin">Huila<br />Colombia</span>
+            <span class="bag-seal">Washed</span>
+          </div>
+          <div class="lot-card-body">
+            <p class="lot-card-kicker">On the shelf now</p>
+            <h2 class="lot-card-title">Huila, Colombia</h2>
+            <p class="lot-notes">Red apple, panela, chamomile. Caturra, washed, 1,750 metres.</p>
+            <div class="lot-card-foot">
+              <span class="price">$19 <span>/ 250g</span></span>
+              <button class="add-button" type="button" data-add>Add to basket</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="week" id="week" aria-labelledby="week-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">This week</p>
+              <h2 id="week-title">Three lots on the shelf</h2>
+            </div>
+            <p class="section-note">
+              Roasted Tuesday. Resting until Friday. Whole bean or ground to order.
+            </p>
+          </div>
+
+          <ul class="lot-list">
+            <li class="lot-row">
+              <span class="swatch swatch-huila" aria-hidden="true"></span>
+              <div class="lot-main">
+                <h3>Huila, Colombia</h3>
+                <p class="lot-meta">Caturra · Washed · 1,750 m</p>
+              </div>
+              <p class="lot-notes">Red apple, panela, chamomile</p>
+              <span class="lot-price">$19</span>
+              <button class="add-button" type="button" data-add>Add</button>
+            </li>
+            <li class="lot-row">
+              <span class="swatch swatch-nyeri" aria-hidden="true"></span>
+              <div class="lot-main">
+                <h3>Nyeri, Kenya</h3>
+                <p class="lot-meta">SL28 · Washed · 1,820 m</p>
+              </div>
+              <p class="lot-notes">Blackcurrant, tomato leaf, cane sugar</p>
+              <span class="lot-price">$22</span>
+              <button class="add-button" type="button" data-add>Add</button>
+            </li>
+            <li class="lot-row">
+              <span class="swatch swatch-antigua" aria-hidden="true"></span>
+              <div class="lot-main">
+                <h3>Antigua, Guatemala</h3>
+                <p class="lot-meta">Bourbon · Natural · 1,540 m</p>
+              </div>
+              <p class="lot-notes">Cocoa nib, orange, brown sugar</p>
+              <span class="lot-price">$18</span>
+              <button class="add-button" type="button" data-add>Add</button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="story wrap" id="story" aria-labelledby="story-title">
+        <div class="story-copy">
+          <p class="eyebrow">The roastery</p>
+          <h2 id="story-title">A twelve kilo drum and a short shelf.</h2>
+          <p>
+            Ridgeway started in 2018 with one used roaster and a table at the Saturday
+            market. We still roast in the same room, now with a second cooling tray and a
+            better scale.
+          </p>
+          <p>
+            Every lot is sampled three times: green, after the first crack, and again on
+            Friday morning. We keep the profiles that taste like the farm, not like the
+            roaster. If a lot fades, it comes off the shelf.
+          </p>
+          <a class="text-link" href="#visit">Come by the shop</a>
+        </div>
+
+        <div class="spec-block" aria-label="Roastery details">
+          <dl class="spec-list">
+            <div><dt>Founded</dt><dd>2018</dd></div>
+            <div><dt>Roaster</dt><dd>12 kg drum, gas</dd></div>
+            <div><dt>Roast days</dt><dd>Tuesday and Friday</dd></div>
+            <div><dt>People</dt><dd>Four, including delivery</dd></div>
+            <div><dt>Green buying</dt><dd>Two importers, one farm direct</dd></div>
+            <div><dt>Cups per week</dt><dd>Enough to know better</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="visit" id="visit" aria-labelledby="visit-title">
+        <div class="wrap visit-inner">
+          <div>
+            <p class="eyebrow">Visit</p>
+            <h2 id="visit-title">14 Mill Street, Ridgeway</h2>
+            <p class="visit-copy">
+              The counter is open Friday and Saturday. Coffee is brewed by the cup, and
+              you can watch the roaster cool if you time it right.
+            </p>
+            <a class="button button-light" href="mailto:hello@ridgeway.example">Ask about a lot</a>
+          </div>
+          <table class="hours">
+            <caption>Counter hours</caption>
+            <tbody>
+              <tr><th scope="row">Friday</th><td>8:00 to 16:00</td></tr>
+              <tr><th scope="row">Saturday</th><td>8:00 to 14:00</td></tr>
+              <tr><th scope="row">Sunday</th><td>9:00 to 12:00</td></tr>
+              <tr><th scope="row">Monday to Thursday</th><td>Roasting, closed to the public</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="newsletter wrap" aria-labelledby="newsletter-title">
+        <div class="newsletter-copy">
+          <p class="eyebrow">Friday list</p>
+          <h2 id="newsletter-title">One email, when the lots are ready.</h2>
+          <p>No countdowns and no daily reminders. Just the coffee that came off the shelf.</p>
+        </div>
+        <form class="newsletter-form" id="newsletter-form" novalidate>
+          <label for="email">Email address</label>
+          <div class="newsletter-row">
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+            <button class="button" type="submit">Join the list</button>
+          </div>
+          <p class="form-status" id="form-status" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div>
+          <span class="wordmark-name">Ridgeway</span>
+          <p class="footer-note">Coffee roasted in Ridgeway, Vermont. Since 2018.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="#week">This week</a>
+          <a href="#story">The roastery</a>
+          <a href="#visit">Visit</a>
+          <a href="mailto:hello@ridgeway.example">hello@ridgeway.example</a>
+        </nav>
+        <p class="footer-year">© <span id="year">2026</span> Ridgeway Coffee Roasters</p>
+      </div>
+    </footer>
+  </body>
+</html>

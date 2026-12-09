@@ -1,0 +1,26 @@
+{
+  "name": "@antislop/cli",
+  "version": "0.1.0",
+  "description": "AntiSlop CLI: initialise a project, inspect it, review design slop, generate improvements and run the MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "bin": {
+    "antislop": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --sourcemap",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@antislop/browser-qa": "0.1.0",
+    "@antislop/core": "0.1.0",
+    "@antislop/mcp": "0.1.0",
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "^4.23.15"
+  }
+}

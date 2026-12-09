@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "project": {
+    "name": "Ridgeway Coffee Roasters",
+    "framework": "html",
+    "createdAt": "2026-12-09T08:02:18.766Z"
+  },
+  "agent": {
+    "strictness": "balanced",
+    "preserveExistingDesign": true,
+    "allowFileModification": false,
+    "requireApproval": true
+  },
+  "design": {
+    "directionId": "market-stall",
+    "directionName": "Market Stall",
+    "industry": "ecommerce",
+    "audience": "shoppers deciding whether the product is right",
+    "personality": [
+      "warm"
+    ],
+    "avoid": [
+      "Glassmorphism",
+      "Neon delivery badges",
+      "Countdown timers"
+    ]
+  },
+  "review": {
+    "ignore": [],
+    "include": [],
+    "maxFiles": 400
+  },
+  "provider": {
+    "provider": "demo",
+    "model": ""
+  },
+  "designSystem": {
+    "version": 1,
+    "project": {
+      "name": "Ridgeway Coffee Roasters",
+      "framework": "html",
+      "directionId": "market-stall",
+      "directionName": "Market Stall"
+    },
+    "colors": {
+      "background": "#FBF3E9",
+      "surface": "#FFFFFF",
+      "ink": "#241A14",
+      "muted": "#6E5A4B",
+      "accent": "#B4471F",
+      "accentInk": "#FFF6F0",
+      "border": "#E4D5C4",
+      "support1": "#3F6C51",
+      "support2": "#D9A441"
+    },
+    "typography": {
+      "display": "Fraunces",
+      "body": "DM Sans",
+      "mono": "IBM Plex Mono",
+      "scaleRatio": 1.333,
+      "sizes": {
+        "display": "67px",
+        "h1": "51px",
+        "h2": "38px",
+        "h3": "28px",
+        "body": "16px",
+        "small": "12px",
+        "label": "11px"
+      },
+      "weights": {
+        "regular": 400,
+        "medium": 500,
+        "semibold": 600,
+        "bold": 700
+      },
+      "lineHeights": {
+        "display": 1.02,
+        "heading": 1.14,
+        "body": 1.6,
+        "small": 1.5
+      }
+    },
+    "spacing": {
+      "base": 4,
+      "scale": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        48,
+        64,
+        96,
+        128
+      ]
+    },
+    "radii": {
+      "none": "0px",
+      "sm": "4px",
+      "md": "8px",
+      "lg": "12px",
+      "full": "9999px"
+    },
+    "shadows": {
+      "none": "none",
+      "hairline": "0 0 0 1px #E4D5C4",
+      "raised": "0 1px 2px rgba(20, 20, 20, 0.06)"
+    },
+    "components": {
+      "button": {
+        "radius": "4px",
+        "height": "44px",
+        "paddingX": "20px",
+        "fontWeight": 500,
+        "transition": "160ms ease-out"
+      },
+      "input": {
+        "radius": "4px",
+        "height": "44px",
+        "border": "1px solid #E4D5C4"
+      },
+      "section": {
+        "paddingY": "96px"
+      }
+    },
+    "motion": {
+      "durations": {
+        "instant": "0ms",
+        "fast": "120ms",
+        "base": "200ms",
+        "slow": "320ms"
+      },
+      "easing": {
+        "standard": "cubic-bezier(0.2, 0.7, 0.3, 1)",
+        "enter": "cubic-bezier(0.2, 0.7, 0.3, 1)"
+      },
+      "reducedMotion": "Render the final state; keep opacity-only transitions under 120ms."
+    },
+    "backgrounds": {
+      "default": "texture",
+      "rules": [
+        "Cream paper ground with a 3% grain tile. Photography is not licensed for the example, so texture carries the material feel.",
+        "When product photography exists, use a consistent 4:5 crop on a neutral surface and remove the grain from product sections.",
+        "Avoid gradient overlays, stock flat-lays, dark moody steam and full-bleed video."
+      ],
+      "allowed": [
+        "texture",
+        "solid",
+        "photography"
+      ]
+    },
+    "breakpoints": {
+      "sm": 640,
+      "md": 768,
+      "lg": 1024,
+      "xl": 1280,
+      "2xl": 1536
+    },
+    "history": [
+      {
+        "directionId": "market-stall",
+        "at": "2026-12-09T08:02:18.765Z"
+      }
+    ],
+    "updatedAt": "2026-12-09T00:00:00.000Z"
+  },
+  "history": [
+    {
+      "directionId": "market-stall",
+      "at": "2026-12-09T08:02:18.766Z"
+    }
+  ]
+}

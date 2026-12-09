@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "packages/core/src/**/*.ts",
+    "packages/providers/src/**/*.ts",
+    "packages/browser-qa/src/**/*.ts",
+    "packages/backend/src/**/*.ts",
+    "packages/mcp/src/**/*.ts",
+    "packages/cli/src/**/*.ts"
+  ],
+  "exclude": ["**/*.test.ts"]
+}

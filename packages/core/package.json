@@ -1,0 +1,23 @@
+{
+  "name": "@antislop/core",
+  "version": "0.1.0",
+  "description": "Core design intelligence, anti-slop rules engine, project inspection and agent orchestration for AntiSlop.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap",
+    "dev": "tsup src/index.ts --format esm --dts --watch"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
