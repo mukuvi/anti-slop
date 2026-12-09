@@ -30,7 +30,7 @@ export function SessionPane({
       />
       <aside
         className={cx(
-          "z-50 flex w-[236px] shrink-0 flex-col border-r border-line bg-paper",
+          "z-50 flex w-[236px] shrink-0 flex-col border-r border-line bg-paper lg:z-0",
           "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:transition-transform",
           open ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
           "lg:static lg:translate-x-0",

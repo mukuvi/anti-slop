@@ -41,7 +41,7 @@ export function ContextPanel({
       ) : null}
       <aside
         className={cx(
-          "z-50 flex w-[300px] shrink-0 flex-col border-l border-line bg-paper",
+          "z-50 flex w-[300px] shrink-0 flex-col border-l border-line bg-paper xl:z-0",
           "max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:transition-transform",
           mobileOpen ? "max-xl:translate-x-0" : "max-xl:translate-x-full",
           "xl:static xl:translate-x-0",

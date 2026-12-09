@@ -117,7 +117,7 @@ export function TopBar({
   ];
 
   return (
-    <header className="shrink-0">
+    <header className="relative z-40 shrink-0">
       <div className="tk-menu px-1" ref={barRef}>
         <span className="mr-2 flex items-center gap-1.5 px-1.5 py-1 text-[11px] font-bold">
           <span className="inline-block h-2.5 w-2.5 border border-ink bg-vermilion" />
