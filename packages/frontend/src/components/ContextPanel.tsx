@@ -1,16 +1,7 @@
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  BookOpen,
-  ChevronRight,
-  Folder,
-  Palette,
-  RefreshCw,
-  X,
-} from "lucide-react";
 import { cx, shortPath } from "../lib/format";
 import type { AnalysisEvent, Finding } from "../lib/types";
-import { ScoreDial, SectionLabel, SeverityBadge, Spinner, Tabs } from "./ui";
+import { ScoreDial, SeverityBadge, Spinner, Tabs } from "./ui";
 
 type Tab = "project" | "review" | "direction";
 
@@ -43,42 +34,44 @@ export function ContextPanel({
     <>
       {mobileOpen ? (
         <div
-          className="fixed inset-0 z-30 bg-ink/35 xl:hidden"
+          className="fixed inset-0 z-40 bg-black/25 xl:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       ) : null}
       <aside
         className={cx(
-          "fixed inset-y-0 right-0 z-40 flex w-[340px] max-w-[90vw] shrink-0 flex-col border-l border-line bg-paper transition-transform duration-240 xl:static xl:z-0 xl:translate-x-0",
-          mobileOpen ? "translate-x-0" : "translate-x-full",
+          "z-50 flex w-[300px] shrink-0 flex-col border-l border-line bg-paper",
+          "max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:transition-transform",
+          mobileOpen ? "max-xl:translate-x-0" : "max-xl:translate-x-full",
+          "xl:static xl:translate-x-0",
         )}
-        aria-label="Project context"
+        aria-label="Context"
       >
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <SectionLabel>Context</SectionLabel>
+        <div className="flex items-center justify-between border-b border-line bg-paper-deep px-2 py-1">
+          <span className="text-[11px] font-bold">Context</span>
           <div className="flex items-center gap-1">
             <button
               type="button"
+              className="btn !min-h-[22px] !px-2 !py-0"
               onClick={onRefresh}
               disabled={refreshing || !projectPath}
-              className="flex h-6 w-6 items-center justify-center border border-transparent text-ink-faint hover:border-line hover:text-ink disabled:opacity-40"
-              aria-label="Refresh project context"
             >
-              {refreshing ? <Spinner /> : <RefreshCw size={13} />}
+              {refreshing ? <Spinner /> : null}
+              Refresh
             </button>
             <button
               type="button"
+              className="btn !min-h-[22px] !px-1.5 !py-0 xl:hidden"
               onClick={onClose}
-              className="flex h-6 w-6 items-center justify-center border border-transparent text-ink-faint hover:border-line hover:text-ink xl:hidden"
               aria-label="Close context"
             >
-              <X size={14} />
+              ×
             </button>
           </div>
         </div>
 
-        <div className="px-4 pt-2">
+        <div className="px-1.5 pt-1">
           <Tabs
             value={tab}
             onChange={setTab}
@@ -90,191 +83,177 @@ export function ContextPanel({
           />
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        <div className="tk-tabpanel m-1.5 min-h-0 flex-1 overflow-y-auto !bg-paper p-2">
           {tab === "project" ? (
-            <div className="space-y-5">
-              <div>
-                <div className="font-display text-xl leading-tight text-ink">
-                  {project?.name ?? (projectPath ? "Not inspected yet" : "No project attached")}
+            <div className="space-y-2">
+              <fieldset className="tk-group">
+                <legend>Subject</legend>
+                <div className="text-[12px] font-bold">
+                  {project?.name ?? (projectPath ? "Not inspected" : "No project")}
                 </div>
-                <div className="mt-1 break-all font-mono text-[9.5px] leading-relaxed text-ink-faint">
-                  {projectPath
-                    ? shortPath(projectPath)
-                    : "Attach a project to read its code and tokens."}
+                <div className="mt-0.5 break-all font-mono text-[10px] text-ink-muted">
+                  {projectPath ? shortPath(projectPath) : "No directory attached"}
                 </div>
-              </div>
+                {project ? (
+                  <div className="mt-2">
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Framework</span>
+                      <span className="text-[11px]">
+                        {project.framework}
+                        {project.frameworkVersion ? ` ${project.frameworkVersion}` : ""}
+                      </span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Styling</span>
+                      <span className="text-right text-[11px]">
+                        {project.styling.join(", ")}
+                      </span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Components</span>
+                      <span className="text-[11px]">{project.components}</span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Routes</span>
+                      <span className="max-w-[170px] truncate text-right text-[11px]">
+                        {project.pages.length}
+                      </span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">AntiSlop</span>
+                      <span className="text-[11px]">
+                        {project.hasAntiSlop ? "configured" : "not configured"}
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
+              </fieldset>
 
-              {project ? (
-                <>
-                  <dl className="space-y-1.5 border-t border-line pt-3 text-xs">
-                    {[
-                      ["Framework", `${project.framework}${project.frameworkVersion ? ` ${project.frameworkVersion}` : ""}`],
-                      ["Styling", project.styling.join(", ")],
-                      ["TypeScript", project.typescript ? "yes" : "no"],
-                      ["Components", String(project.components)],
-                      ["Routes", project.pages.length > 0 ? project.pages.slice(0, 4).join(", ") : "none detected"],
-                      ["AntiSlop", project.hasAntiSlop ? "configured" : "not configured"],
-                    ].map(([key, value]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <dt className="shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">
-                          {key}
-                        </dt>
-                        <dd className="text-right text-[11.5px] leading-snug text-ink-soft">
-                          {value}
-                        </dd>
-                      </div>
+              {project?.signals.length ? (
+                <fieldset className="tk-group">
+                  <legend>Signals</legend>
+                  <ul className="space-y-1">
+                    {project.signals.slice(0, 5).map((signal) => (
+                      <li key={signal} className="flex gap-1.5 text-[10.5px] leading-snug">
+                        <span className="mt-[5px] h-1 w-1 shrink-0 bg-ink" />
+                        {signal}
+                      </li>
                     ))}
-                  </dl>
+                  </ul>
+                </fieldset>
+              ) : null}
 
-                  {project.signals.length > 0 ? (
-                    <div className="border-t border-line pt-3">
-                      <SectionLabel className="mb-2">Signals</SectionLabel>
-                      <ul className="space-y-1.5">
-                        {project.signals.slice(0, 5).map((signal) => (
-                          <li
-                            key={signal}
-                            className="flex gap-2 text-[11.5px] leading-snug text-ink-muted"
-                          >
-                            <span className="mt-1.5 h-1 w-1 shrink-0 bg-ink-faint" />
-                            {signal}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
+              {project?.warnings.length ? (
+                <fieldset className="tk-group">
+                  <legend>Warnings</legend>
+                  {project.warnings.map((warning) => (
+                    <p key={warning} className="text-[10.5px] leading-snug text-ochre">
+                      {warning}
+                    </p>
+                  ))}
+                </fieldset>
+              ) : null}
 
-                  {project.warnings.length > 0 ? (
-                    <div className="border border-ochre/40 bg-ochre/5 px-3 py-2">
-                      <SectionLabel className="mb-1 !text-[#7a5a18]">Warnings</SectionLabel>
-                      {project.warnings.map((warning) => (
-                        <p key={warning} className="text-[11px] leading-snug text-ink-muted">
-                          {warning}
-                        </p>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  <button
-                    type="button"
-                    onClick={onOpenProject}
-                    className="flex w-full items-center justify-between border border-line bg-canvas px-3 py-2 text-left text-xs text-ink transition-colors hover:border-ink"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Folder size={12} /> Project detail and agent config
-                    </span>
-                    <ChevronRight size={13} />
-                  </button>
-                </>
-              ) : (
-                <p className="text-xs leading-relaxed text-ink-muted">
-                  Attach a directory from the composer. AntiSlop only reads projects inside
-                  the allowed roots configured on the server.
-                </p>
-              )}
+              <button type="button" className="btn w-full" onClick={onOpenProject}>
+                Open project settings
+              </button>
             </div>
           ) : null}
 
           {tab === "review" ? (
-            <div className="space-y-5">
+            <div className="space-y-2">
               {review ? (
                 <>
-                  <div className="flex items-center justify-between">
-                    <ScoreDial
-                      score={review.filesScanned === 0 ? 0 : review.score}
-                      grade={review.filesScanned === 0 ? undefined : review.grade}
-                      size={68}
-                      label={review.filesScanned === 0 ? "Not scored" : "Slop score"}
-                    />
-                    <div className="text-right">
-                      <div className="label">Files</div>
-                      <div className="font-display text-2xl">{review.filesScanned}</div>
+                  <fieldset className="tk-group">
+                    <legend>Score</legend>
+                    <div className="flex items-center justify-between">
+                      <ScoreDial
+                        score={review.filesScanned === 0 ? 0 : review.score}
+                        grade={review.filesScanned === 0 ? undefined : review.grade}
+                        size={62}
+                        label={review.filesScanned === 0 ? "Not scored" : "Slop score"}
+                      />
+                      <div className="text-right text-[10.5px] text-ink-muted">
+                        <div>{review.filesScanned} files</div>
+                        <div>{review.findings.length} findings</div>
+                      </div>
                     </div>
-                  </div>
-                  <p className="text-xs leading-relaxed text-ink-muted">{review.summary}</p>
+                    <p className="mt-2 text-[10.5px] leading-snug text-ink-muted">
+                      {review.summary}
+                    </p>
+                  </fieldset>
 
-                  <div className="grid grid-cols-4 gap-1">
-                    {(["critical", "high", "medium", "low"] as const).map((severity) => (
-                      <div key={severity} className="border border-line bg-canvas px-2 py-2">
-                        <div className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-ink-faint">
-                          {severity.slice(0, 4)}
+                  <fieldset className="tk-group">
+                    <legend>Counts</legend>
+                    <div className="grid grid-cols-4 gap-1">
+                      {(["critical", "high", "medium", "low"] as const).map((severity) => (
+                        <div key={severity} className="tk-sunken px-1 py-1 text-center">
+                          <div className="text-[9px] uppercase text-ink-muted">
+                            {severity.slice(0, 4)}
+                          </div>
+                          <div className="text-[15px] font-bold">{review.counts[severity]}</div>
                         </div>
-                        <div className="font-display text-lg leading-none text-ink">
-                          {review.counts[severity]}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </fieldset>
 
-                  <div className="space-y-2 border-t border-line pt-3">
-                    <SectionLabel>Priority findings</SectionLabel>
-                    {review.findings.slice(0, 4).map((finding: Finding) => (
-                      <div key={finding.id} className="border-b border-line/70 pb-2 last:border-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-[11.5px] font-medium leading-snug text-ink">
-                            {finding.title}
-                          </span>
-                          <SeverityBadge severity={finding.severity} />
-                        </div>
-                        <p className="mt-1 line-clamp-2 font-mono text-[9px] text-ink-faint">
-                          {finding.evidence}
-                        </p>
-                      </div>
-                    ))}
-                    {review.findings.length === 0 ? (
-                      <p className="text-xs text-ink-muted">
-                        No tracked generic patterns in this pass.
-                      </p>
-                    ) : null}
-                  </div>
+                  <fieldset className="tk-group">
+                    <legend>Priority findings</legend>
+                    <ul>
+                      {review.findings.slice(0, 5).map((finding: Finding) => (
+                        <li key={finding.id} className="border-b border-line/60 py-1.5 last:border-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-[10.5px] leading-snug">{finding.title}</span>
+                            <SeverityBadge severity={finding.severity} />
+                          </div>
+                          <div className="mt-0.5 font-mono text-[9px] text-ink-faint">
+                            {finding.file ?? "project"}
+                            {finding.line ? `:${finding.line}` : ""}
+                          </div>
+                        </li>
+                      ))}
+                      {review.findings.length === 0 ? (
+                        <li className="text-[10.5px] text-ink-muted">No findings.</li>
+                      ) : null}
+                    </ul>
+                  </fieldset>
 
-                  <button
-                    type="button"
-                    onClick={onOpenReview}
-                    className="flex w-full items-center justify-between border border-line bg-canvas px-3 py-2 text-xs text-ink transition-colors hover:border-ink"
-                  >
-                    <span className="flex items-center gap-2">
-                      <BookOpen size={12} /> Full review and screenshots
-                    </span>
-                    <ArrowUpRight size={13} />
+                  <button type="button" className="btn w-full" onClick={onOpenReview}>
+                    Open full review
                   </button>
                 </>
               ) : (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-ink-muted">
-                    No review in this session yet. Run one against the attached project,
-                    optionally with a rendered URL.
+                <>
+                  <p className="text-[10.5px] leading-snug text-ink-muted">
+                    No review in this session. Run one from the Review tab.
                   </p>
                   <button
                     type="button"
+                    className="btn w-full"
                     onClick={onOpenReview}
                     disabled={!projectPath}
-                    className="btn-secondary w-full disabled:opacity-40"
                   >
                     Open review
                   </button>
-                </div>
+                </>
               )}
             </div>
           ) : null}
 
           {tab === "direction" ? (
-            <div className="space-y-5">
+            <div className="space-y-2">
               {direction ? (
                 <>
-                  <div>
-                    <SectionLabel className="mb-1">Active direction</SectionLabel>
-                    <div className="font-display text-xl leading-tight text-ink">
-                      {direction.name}
-                    </div>
-                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-muted">
+                  <fieldset className="tk-group">
+                    <legend>Direction</legend>
+                    <div className="text-[12px] font-bold">{direction.name}</div>
+                    <p className="mt-1 text-[10.5px] leading-snug text-ink-muted">
                       {direction.summary}
                     </p>
-                  </div>
+                  </fieldset>
 
-                  <div>
-                    <SectionLabel className="mb-2 flex items-center gap-1.5">
-                      <Palette size={10} /> Palette
-                    </SectionLabel>
+                  <fieldset className="tk-group">
+                    <legend>Palette</legend>
                     <div className="grid grid-cols-4 gap-1">
                       {[
                         ["bg", direction.palette.background],
@@ -284,61 +263,48 @@ export function ContextPanel({
                       ].map(([label, value]) => (
                         <div key={label}>
                           <div
-                            className="h-9 border border-line"
+                            className="h-8 border border-ink"
                             style={{ background: value }}
                           />
-                          <div className="mt-1 truncate font-mono text-[8px] uppercase tracking-[0.06em] text-ink-faint">
+                          <div className="mt-0.5 truncate text-[9px] text-ink-muted">
                             {label}
                           </div>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </fieldset>
 
-                  <dl className="space-y-1.5 border-t border-line pt-3 text-xs">
-                    {[
-                      ["Display", direction.fonts.display],
-                      ["Body", direction.fonts.body],
-                      ["Mono", direction.fonts.mono],
-                      ["Background", direction.background],
-                      ["Motion", direction.motion],
-                      ["Radius", direction.radius],
-                    ].map(([key, value]) => (
-                      <div key={key} className="flex justify-between gap-4">
-                        <dt className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">
-                          {key}
-                        </dt>
-                        <dd className="text-right text-[11.5px] text-ink-soft">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <button
-                    type="button"
-                    onClick={onOpenProject}
-                    className="flex w-full items-center justify-between border border-line bg-canvas px-3 py-2 text-xs text-ink transition-colors hover:border-ink"
-                  >
-                    <span>Generate or apply a direction</span>
-                    <ArrowUpRight size={13} />
-                  </button>
+                  <fieldset className="tk-group">
+                    <legend>System</legend>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Display</span>
+                      <span className="text-[11px]">{direction.fonts.display}</span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Body</span>
+                      <span className="text-[11px]">{direction.fonts.body}</span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Mono</span>
+                      <span className="text-[11px]">{direction.fonts.mono}</span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Background</span>
+                      <span className="text-[11px]">{direction.background}</span>
+                    </div>
+                    <div className="ledger-row">
+                      <span className="text-[10.5px] text-ink-muted">Motion</span>
+                      <span className="text-[11px]">{direction.motion}</span>
+                    </div>
+                  </fieldset>
                 </>
               ) : (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-ink-muted">
-                    No direction generated in this session. Ask for a page, a redesign or a
-                    direction in the workspace.
-                  </p>
-                </div>
+                <p className="text-[10.5px] leading-snug text-ink-muted">
+                  No direction in this session. Ask for a page or a redesign.
+                </p>
               )}
             </div>
           ) : null}
-        </div>
-
-        <div className="border-t border-line px-4 py-3">
-          <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">
-            <span>Read-only inspection</span>
-            <span className="h-1.5 w-1.5 bg-moss" />
-          </div>
         </div>
       </aside>
     </>

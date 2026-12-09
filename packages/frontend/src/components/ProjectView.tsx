@@ -1,11 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowRight,
-  Check,
-  FolderSearch,
-  Loader2,
-  ShieldCheck,
-} from "lucide-react";
 import { api, ApiError } from "../lib/api";
 import { cx, shortPath } from "../lib/format";
 import type {
@@ -16,10 +9,10 @@ import type {
 } from "../lib/types";
 import { ErrorBanner, Field, Modal, SectionLabel, Toggle, Spinner } from "./ui";
 
-function issueTone(level: ValidationIssue["level"]): string {
+function issueColor(level: ValidationIssue["level"]): string {
   if (level === "error") return "text-vermilion";
-  if (level === "warning") return "text-[#7a5a18]";
-  return "text-ink-faint";
+  if (level === "warning") return "text-ochre";
+  return "text-ink-muted";
 }
 
 export function ProjectView({
@@ -83,10 +76,10 @@ export function ProjectView({
     setPathInput(projectPath);
   }, [projectPath]);
 
-  const directions = useMemo(() => {
-    if (!direction) return [];
-    return direction.typography.hierarchy;
-  }, [direction]);
+  const hierarchy = useMemo(
+    () => direction?.typography.hierarchy ?? [],
+    [direction],
+  );
 
   const inspect = async () => {
     const value = pathInput.trim() || ".";
@@ -99,7 +92,9 @@ export function ProjectView({
     setGenerateError(null);
     try {
       const result = await api.direction({
-        brief: brief.trim() || `Develop a direction for ${inspection?.project.name ?? "this project"}.`,
+        brief:
+          brief.trim() ||
+          `Develop a direction for ${inspection?.project.name ?? "this project"}.`,
         industry: industry.trim() || undefined,
         count: 2,
         path: pathInput.trim() || undefined,
@@ -181,74 +176,68 @@ export function ProjectView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-8 sm:py-10">
-      <div className="label mb-3">Project</div>
-      <h2 className="max-w-[24ch] font-display text-[36px] leading-[1.03] tracking-[-0.02em] text-ink sm:text-[46px]">
-        One design system, kept on purpose.
-      </h2>
-      <p className="mt-3 max-w-[66ch] text-sm leading-relaxed text-ink-muted">
-        Inspect the framework, components and tokens. Adopt a direction once, then make the
-        project's own rules the source of truth. AntiSlop does not rebuild your site; it
-        keeps every later change inside a decided system.
+    <div className="p-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-1">
+        <h2 className="text-[14px] font-bold">Project</h2>
+        <span className="text-[10px] text-ink-muted">Design system memory</span>
+      </div>
+      <p className="mt-1 max-w-[90ch] text-[11px] leading-relaxed text-ink-muted">
+        Inspect the framework and tokens, adopt a direction once, then keep every later
+        change inside the written system. AntiSlop does not rebuild the site.
       </p>
 
-      <div className="mt-6 flex flex-col gap-2 border border-line bg-canvas p-3 sm:flex-row sm:items-end sm:p-4">
-        <Field label="Project directory" htmlFor="project-path" className="flex-1">
-          <input
-            id="project-path"
-            value={pathInput}
-            onChange={(event) => setPathInput(event.target.value)}
-            placeholder="/path/to/project"
-            spellCheck={false}
-            className="field font-mono text-[11px]"
-          />
-        </Field>
-        <button
-          type="button"
-          onClick={inspect}
-          disabled={loading}
-          className="btn-primary h-[38px]"
-        >
-          {loading ? <Loader2 size={14} className="animate-spin" /> : <FolderSearch size={14} />}
-          {loading ? "Inspecting" : "Inspect project"}
-        </button>
-      </div>
+      <fieldset className="tk-group mt-2">
+        <legend>Subject directory</legend>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <Field label="Directory" htmlFor="project-path" className="flex-1">
+            <input
+              id="project-path"
+              value={pathInput}
+              onChange={(event) => setPathInput(event.target.value)}
+              placeholder="/path/to/project"
+              spellCheck={false}
+              className="field font-mono !text-[10.5px]"
+            />
+          </Field>
+          <button type="button" onClick={inspect} disabled={loading} className="btn btn-primary">
+            {loading ? "Inspecting…" : "Inspect"}
+          </button>
+        </div>
+      </fieldset>
 
-      {error ? <div className="mt-3"><ErrorBanner message={error} /></div> : null}
+      {error ? <div className="mt-2"><ErrorBanner message={error} /></div> : null}
 
       {!inspection ? (
-        <div className="mt-8 border border-dashed border-line px-6 py-10">
-          <div className="font-display text-2xl text-ink">Attach a project to begin.</div>
-          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-ink-muted">
-            The backend only reads directories inside its allowed roots. Configure
-            ANTISLOP_ALLOWED_ROOTS if the project lives elsewhere.
+        <fieldset className="tk-group mt-2">
+          <legend>No subject</legend>
+          <p className="max-w-[80ch] text-[11px] leading-relaxed">
+            Attach a project directory to inspect the framework, components, routes and
+            tokens. The backend only reads inside its allowed roots.
           </p>
           {appConfig ? (
-            <div className="mt-4 border-t border-line pt-3">
+            <div className="mt-2 border-t border-line pt-1.5">
               <SectionLabel className="mb-1">Allowed roots</SectionLabel>
               {appConfig.allowedRoots.map((root) => (
-                <div key={root} className="break-all font-mono text-[10px] text-ink-faint">
+                <div key={root} className="break-all font-mono text-[10px]">
                   {root}
                 </div>
               ))}
             </div>
           ) : null}
-        </div>
+        </fieldset>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="space-y-8">
-            <section>
-              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ink pb-3">
+        <div className="mt-2 grid gap-2 xl:grid-cols-[1.05fr_0.95fr]">
+          <div className="space-y-2">
+            <fieldset className="tk-group !mt-0">
+              <legend>Subject summary</legend>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <div className="label mb-1">Attached project</div>
-                  <h3 className="font-display text-2xl leading-tight text-ink">
-                    {inspection.project.name}
-                  </h3>
-                  <div className="mt-1 break-all font-mono text-[9.5px] text-ink-faint">
+                  <div className="text-[13px] font-bold">{inspection.project.name}</div>
+                  <div className="break-all font-mono text-[9.5px] text-ink-muted">
                     {shortPath(inspection.project.root)}
                   </div>
                 </div>
-                <div className="text-right font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">
+                <div className="text-right font-mono text-[9.5px] text-ink-muted">
                   <div>
                     {inspection.project.framework}
                     {inspection.project.frameworkVersion
@@ -259,50 +248,42 @@ export function ProjectView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-4">
+              <div className="mt-2 grid grid-cols-4 gap-1">
                 {[
                   ["Components", String(inspection.project.components.length)],
                   ["Routes", String(inspection.project.pages.length)],
-                  ["Stylesheets", String(inspection.project.stylesheets.length)],
-                  ["Files read", String(inspection.project.scannedFiles)],
+                  ["Styles", String(inspection.project.stylesheets.length)],
+                  ["Files", String(inspection.project.scannedFiles)],
                 ].map(([label, value]) => (
-                  <div key={label} className="bg-paper px-3 py-3">
-                    <div className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-ink-faint">
-                      {label}
-                    </div>
-                    <div className="font-display text-2xl leading-none text-ink">{value}</div>
+                  <div key={label} className="tk-sunken px-1 py-1 text-center">
+                    <div className="text-[9px] uppercase text-ink-muted">{label}</div>
+                    <div className="text-[15px] font-bold">{value}</div>
                   </div>
                 ))}
               </div>
 
-              <dl className="mt-4 space-y-2 text-xs">
-                <div className="flex justify-between gap-4">
-                  <dt className="label">Styling</dt>
-                  <dd className="text-right text-ink-soft">
-                    {inspection.project.styling.join(", ")}
-                  </dd>
+              <div className="mt-2">
+                <div className="ledger-row">
+                  <span className="text-[10.5px] text-ink-muted">Styling</span>
+                  <span className="text-[11px]">{inspection.project.styling.join(", ")}</span>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="label">Package manager</dt>
-                  <dd className="text-right text-ink-soft">
-                    {inspection.project.packageManager}
-                  </dd>
+                <div className="ledger-row">
+                  <span className="text-[10.5px] text-ink-muted">Package manager</span>
+                  <span className="text-[11px]">{inspection.project.packageManager}</span>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="label">Design system</dt>
-                  <dd className="text-right text-ink-soft">
-                    {config ? "configured" : "not configured"}
-                  </dd>
+                <div className="ledger-row">
+                  <span className="text-[10.5px] text-ink-muted">Design system</span>
+                  <span className="text-[11px]">{config ? "configured" : "not configured"}</span>
                 </div>
-              </dl>
+              </div>
 
               {inspection.project.signals.length > 0 ? (
-                <div className="mt-4">
-                  <SectionLabel className="mb-2">Signals</SectionLabel>
-                  <ul className="space-y-1.5">
+                <div className="mt-2 border-t border-line pt-1.5">
+                  <SectionLabel className="mb-1">Signals</SectionLabel>
+                  <ul className="space-y-0.5">
                     {inspection.project.signals.map((signal) => (
-                      <li key={signal} className="flex gap-2 text-[11.5px] leading-snug text-ink-muted">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 bg-ink-faint" />
+                      <li key={signal} className="flex gap-1.5 text-[10.5px] leading-snug">
+                        <span className="mt-[5px] h-1 w-1 shrink-0 bg-ink" />
                         {signal}
                       </li>
                     ))}
@@ -311,360 +292,271 @@ export function ProjectView({
               ) : null}
 
               {inspection.project.warnings.length > 0 ? (
-                <div className="mt-4 border border-ochre/40 bg-ochre/5 px-3 py-2">
+                <div className="tk-sunken mt-2 border-ochre px-2 py-1">
                   {inspection.project.warnings.map((warning) => (
-                    <p key={warning} className="text-[11px] leading-snug text-ink-muted">
+                    <p key={warning} className="text-[10.5px] leading-snug">
                       {warning}
                     </p>
                   ))}
                 </div>
               ) : null}
-            </section>
+            </fieldset>
 
-            <section>
-              <div className="flex items-center justify-between border-b border-line pb-2">
-                <SectionLabel>Design system validation</SectionLabel>
-                {validation ? (
-                  <span
-                    className={cx(
-                      "font-mono text-[9px] uppercase tracking-[0.1em]",
-                      validation.valid ? "text-moss" : "text-vermilion",
-                    )}
-                  >
-                    {validation.valid ? "Structurally valid" : "Needs attention"}
-                  </span>
-                ) : null}
-              </div>
+            <fieldset className="tk-group">
+              <legend>Design system validation</legend>
               {validation ? (
-                <div className="mt-3">
-                  <p className="text-xs text-ink-muted">
-                    {validation.stats.colors} colours · {validation.stats.contrastPairs} contrast
-                    pairs · {validation.stats.contrastFailures} failures ·{" "}
-                    {validation.stats.sizes} type sizes · {validation.stats.spacingSteps} spacing
-                    steps
-                  </p>
-                  <div className="mt-3 space-y-2">
+                <>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-mono text-[10px] text-ink-muted">
+                      {validation.stats.colors} colours · {validation.stats.contrastPairs}{" "}
+                      contrast pairs · {validation.stats.contrastFailures} failures
+                    </span>
+                    <span
+                      className={cx(
+                        "text-[10.5px] font-bold",
+                        validation.valid ? "text-moss" : "text-vermilion",
+                      )}
+                    >
+                      {validation.valid ? "valid" : "needs attention"}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 space-y-1">
                     {validation.issues.length === 0 ? (
-                      <p className="flex items-center gap-2 text-xs text-moss">
-                        <ShieldCheck size={13} /> No structural or contrast issues.
-                      </p>
+                      <p className="text-[10.5px] text-moss">No structural or contrast issues.</p>
                     ) : (
                       validation.issues.map((issue, index) => (
-                        <div key={`${issue.path}-${index}`} className="border-b border-line/70 pb-2">
-                          <div className="flex items-start gap-2">
-                            <span className={cx("mt-1 h-1.5 w-1.5 shrink-0", issue.level === "error" ? "bg-vermilion" : issue.level === "warning" ? "bg-ochre" : "bg-ink-faint")} />
-                            <div>
-                              <div className={cx("font-mono text-[9px] uppercase tracking-[0.08em]", issueTone(issue.level))}>
-                                {issue.level} · {issue.path}
-                              </div>
-                              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-soft">
-                                {issue.message}
-                              </p>
-                              {issue.fix ? (
-                                <p className="mt-0.5 text-[11px] leading-snug text-ink-faint">
-                                  Fix: {issue.fix}
-                                </p>
-                              ) : null}
-                            </div>
+                        <div key={`${issue.path}-${index}`} className="border-t border-line/60 pt-1">
+                          <div className={cx("font-mono text-[9.5px] font-bold", issueColor(issue.level))}>
+                            [{issue.level}] {issue.path}
                           </div>
+                          <div className="text-[10.5px] leading-snug">{issue.message}</div>
+                          {issue.fix ? (
+                            <div className="text-[10px] leading-snug text-ink-muted">
+                              Fix: {issue.fix}
+                            </div>
+                          ) : null}
                         </div>
                       ))
                     )}
                   </div>
-                </div>
+                </>
               ) : (
-                <p className="mt-3 text-xs text-ink-muted">
+                <p className="text-[10.5px] text-ink-muted">
                   Adopt a direction to create and validate a design system.
                 </p>
               )}
-            </section>
+            </fieldset>
 
             {config ? (
-              <section>
-                <div className="flex items-center justify-between border-b border-line pb-2">
-                  <SectionLabel>Agent policy for this project</SectionLabel>
-                  {agentSaved ? (
-                    <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.1em] text-moss">
-                      <Check size={10} /> Saved
-                    </span>
-                  ) : null}
-                </div>
-                {agentError ? <div className="mt-3"><ErrorBanner message={agentError} /></div> : null}
-                <div className="mt-1">
-                  <div className="border-b border-line py-3">
-                    <div className="label mb-1.5">Strictness</div>
-                    <div className="flex gap-1">
-                      {(["advisory", "balanced", "strict"] as const).map((level) => (
-                        <button
-                          key={level}
-                          type="button"
-                          onClick={() => setAgentForm({ ...agentForm, strictness: level })}
-                          className={cx(
-                            "border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] transition-colors",
-                            agentForm.strictness === level
-                              ? "border-ink bg-ink text-paper"
-                              : "border-line text-ink-muted hover:border-ink hover:text-ink",
-                          )}
-                        >
-                          {level}
-                        </button>
-                      ))}
-                    </div>
+              <fieldset className="tk-group">
+                <legend>Agent policy</legend>
+                {agentError ? <div className="mb-1.5"><ErrorBanner message={agentError} /></div> : null}
+                <div className="flex items-center gap-2 border-b border-line/60 py-1.5">
+                  <span className="text-[11px] font-bold">Strictness</span>
+                  <div className="flex gap-1">
+                    {(["advisory", "balanced", "strict"] as const).map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => setAgentForm({ ...agentForm, strictness: level })}
+                        className={cx("btn !min-h-[22px] !px-2 !py-0", agentForm.strictness === level ? "font-bold" : "")}
+                      >
+                        {level}
+                      </button>
+                    ))}
                   </div>
-                  <Toggle
-                    label="Preserve the existing design"
-                    description="Keep established structure, components and tokens unless explicitly changed."
-                    checked={agentForm.preserveExistingDesign}
-                    onChange={(value) =>
-                      setAgentForm({ ...agentForm, preserveExistingDesign: value })
-                    }
-                  />
-                  <Toggle
-                    label="Require approval before file changes"
-                    description="AntiSlop proposes patches; it does not write source files on its own."
-                    checked={agentForm.requireApproval}
-                    onChange={(value) =>
-                      setAgentForm({ ...agentForm, requireApproval: value })
-                    }
-                  />
-                  <Toggle
-                    label="Allow file modification"
-                    description="A policy flag for future integrations. The dashboard and MCP server remain read-only today."
-                    checked={agentForm.allowFileModification}
-                    onChange={(value) =>
-                      setAgentForm({ ...agentForm, allowFileModification: value })
-                    }
-                  />
-                  <div className="mt-3 flex items-center justify-between">
-                    <p className="max-w-[44ch] text-[10.5px] leading-snug text-ink-faint">
-                      Saving rewrites .antislop/config.json and regenerates rules.md. That is a
-                      file change, so the save itself is the approval.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={saveAgent}
-                      disabled={savingAgent}
-                      className="btn-secondary shrink-0 !px-3 !py-1.5 text-xs"
-                    >
-                      {savingAgent ? <Spinner /> : null}
-                      Save policy
-                    </button>
-                  </div>
+                  {agentSaved ? <span className="ml-auto text-[10px] text-moss">Saved</span> : null}
                 </div>
-              </section>
+                <Toggle
+                  label="Preserve the existing design"
+                  description="Keep structure, components and tokens unless explicitly changed."
+                  checked={agentForm.preserveExistingDesign}
+                  onChange={(value) => setAgentForm({ ...agentForm, preserveExistingDesign: value })}
+                />
+                <Toggle
+                  label="Require approval before file changes"
+                  description="AntiSlop proposes changes; it does not write source files."
+                  checked={agentForm.requireApproval}
+                  onChange={(value) => setAgentForm({ ...agentForm, requireApproval: value })}
+                />
+                <Toggle
+                  label="Allow file modification"
+                  description="Policy flag for future integrations. Dashboard and MCP remain read-only."
+                  checked={agentForm.allowFileModification}
+                  onChange={(value) => setAgentForm({ ...agentForm, allowFileModification: value })}
+                />
+                <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-1.5">
+                  <span className="text-[10px] text-ink-muted">
+                    Saving rewrites config.json and rules.md.
+                  </span>
+                  <button type="button" onClick={saveAgent} disabled={savingAgent} className="btn">
+                    {savingAgent ? <Spinner /> : null}
+                    Save policy
+                  </button>
+                </div>
+              </fieldset>
             ) : null}
           </div>
 
-          <div className="space-y-8">
+          <div className="space-y-2">
             {!config ? (
-              <section className="border border-ink bg-canvas p-4">
-                <SectionLabel className="mb-2">Adopt AntiSlop</SectionLabel>
-                <h3 className="font-display text-2xl leading-tight text-ink">
-                  Give this project a design memory.
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                  Creates .antislop/config.json and rules.md with a palette, type scale,
-                  spacing, radii, motion, background rules and breakpoints. The site is not
-                  rebuilt.
+              <fieldset className="tk-group !mt-0">
+                <legend>Not initialised</legend>
+                <p className="text-[11px] leading-relaxed">
+                  Create <code className="font-mono">.antislop/config.json</code> and{" "}
+                  <code className="font-mono">.antislop/rules.md</code> with a palette, type
+                  scale, spacing, radii, motion and breakpoints.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setInitOpen(true)}
-                  className="btn-primary mt-4 w-full"
-                >
-                  Initialise design system <ArrowRight size={14} />
+                <button type="button" onClick={() => setInitOpen(true)} className="btn btn-primary mt-2">
+                  Initialise design system…
                 </button>
-              </section>
+              </fieldset>
             ) : (
-              <section>
-                <div className="flex items-center justify-between border-b border-line pb-2">
-                  <SectionLabel>Current direction</SectionLabel>
+              <fieldset className="tk-group !mt-0">
+                <legend>Current direction</legend>
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="text-[12px] font-bold">
+                    {config.design.directionName ?? "Unnamed direction"}
+                  </div>
                   <button
                     type="button"
                     onClick={() => setRulesOpen(true)}
-                    className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint hover:text-ink"
+                    className="text-[10px] text-[#0000ee] underline"
                   >
                     View rules
                   </button>
                 </div>
-                <div className="mt-3">
-                  <div className="font-display text-2xl leading-tight text-ink">
-                    {config.design.directionName ?? "Unnamed direction"}
-                  </div>
-                  <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">
-                    {config.design.industry ?? "industry unset"} ·{" "}
-                    {config.design.audience ?? "audience unset"}
-                  </div>
-                  {config.designSystem ? (
-                    <>
-                      <div className="mt-4 grid grid-cols-4 gap-1">
-                        {Object.entries(config.designSystem.colors)
-                          .slice(0, 8)
-                          .map(([name, value]) => (
-                            <div key={name}>
-                              <div
-                                className="h-8 border border-line"
-                                style={{ background: value }}
-                              />
-                              <div className="mt-1 truncate font-mono text-[8px] text-ink-faint">
-                                {name}
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                      <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-xs">
-                        <div className="flex justify-between gap-3">
-                          <dt className="label">Display</dt>
-                          <dd className="text-right text-ink-soft">
-                            {config.designSystem.typography.display}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                          <dt className="label">Body</dt>
-                          <dd className="text-right text-ink-soft">
-                            {config.designSystem.typography.body}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                          <dt className="label">Scale</dt>
-                          <dd className="text-right text-ink-soft">
-                            {config.designSystem.typography.scaleRatio}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between gap-3">
-                          <dt className="label">Spacing</dt>
-                          <dd className="text-right text-ink-soft">
-                            {config.designSystem.spacing.scale.length} steps
-                          </dd>
-                        </div>
-                      </dl>
-                    </>
-                  ) : null}
+                <div className="font-mono text-[9.5px] text-ink-muted">
+                  {config.design.industry ?? "industry unset"} ·{" "}
+                  {config.design.audience ?? "audience unset"}
                 </div>
-              </section>
+                {config.designSystem ? (
+                  <>
+                    <div className="mt-2 grid grid-cols-4 gap-1">
+                      {Object.entries(config.designSystem.colors)
+                        .slice(0, 8)
+                        .map(([name, value]) => (
+                          <div key={name}>
+                            <div className="h-8 border border-ink" style={{ background: value }} />
+                            <div className="mt-0.5 truncate text-[9px] text-ink-muted">{name}</div>
+                          </div>
+                        ))}
+                    </div>
+                    <div className="mt-2">
+                      <div className="ledger-row">
+                        <span className="text-[10.5px] text-ink-muted">Display</span>
+                        <span className="text-[11px]">{config.designSystem.typography.display}</span>
+                      </div>
+                      <div className="ledger-row">
+                        <span className="text-[10.5px] text-ink-muted">Body</span>
+                        <span className="text-[11px]">{config.designSystem.typography.body}</span>
+                      </div>
+                      <div className="ledger-row">
+                        <span className="text-[10.5px] text-ink-muted">Scale</span>
+                        <span className="text-[11px]">{config.designSystem.typography.scaleRatio}</span>
+                      </div>
+                      <div className="ledger-row">
+                        <span className="text-[10.5px] text-ink-muted">Spacing</span>
+                        <span className="text-[11px]">{config.designSystem.spacing.scale.length} steps</span>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+              </fieldset>
             )}
 
-            <section>
-              <div className="border-b border-line pb-2">
-                <SectionLabel>Generate a direction</SectionLabel>
-              </div>
-              <div className="mt-3 space-y-3">
-                <Field
-                  label="What is the site for?"
-                  htmlFor="direction-brief"
-                  hint="Purpose, audience, industry and personality. One honest sentence is enough."
-                >
-                  <textarea
-                    id="direction-brief"
-                    value={brief}
-                    onChange={(event) => setBrief(event.target.value)}
-                    rows={3}
-                    placeholder="A treasury dashboard for finance teams evaluating settlement risk. Calm, precise, not another blue SaaS."
-                    className="field resize-none text-[12.5px]"
-                  />
-                </Field>
-                <Field label="Industry hint" htmlFor="direction-industry">
-                  <input
-                    id="direction-industry"
-                    value={industry}
-                    onChange={(event) => setIndustry(event.target.value)}
-                    placeholder="fintech, architecture, developer portfolio…"
-                    className="field text-[12.5px]"
-                  />
-                </Field>
-                {generateError ? <ErrorBanner message={generateError} /> : null}
-                <button
-                  type="button"
-                  onClick={generate}
-                  disabled={generating}
-                  className="btn-secondary w-full"
-                >
-                  {generating ? <Spinner /> : null}
-                  {generating ? "Generating" : "Generate direction"}
-                </button>
+            <fieldset className="tk-group">
+              <legend>Generate direction</legend>
+              <Field label="Brief" htmlFor="direction-brief">
+                <textarea
+                  id="direction-brief"
+                  value={brief}
+                  onChange={(event) => setBrief(event.target.value)}
+                  rows={3}
+                  placeholder="Purpose, audience, industry and personality."
+                  className="field !min-h-[58px] resize-none !text-[11px]"
+                />
+              </Field>
+              <Field label="Industry hint" htmlFor="direction-industry" className="mt-2">
+                <input
+                  id="direction-industry"
+                  value={industry}
+                  onChange={(event) => setIndustry(event.target.value)}
+                  placeholder="fintech, architecture, developer portfolio…"
+                  className="field !text-[11px]"
+                />
+              </Field>
+              {generateError ? <div className="mt-1.5"><ErrorBanner message={generateError} /></div> : null}
+              <button type="button" onClick={generate} disabled={generating} className="btn mt-2">
+                {generating ? <Spinner /> : null}
+                {generating ? "Generating…" : "Generate"}
+              </button>
 
-                {direction ? (
-                  <div className="border border-line bg-canvas p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="font-display text-xl leading-tight text-ink">
-                          {direction.name}
-                        </div>
-                        <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                          {direction.summary}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-3 grid grid-cols-5 gap-1">
-                      {[
-                        direction.palette.background,
-                        direction.palette.surface,
-                        direction.palette.ink,
-                        direction.palette.accent,
-                        direction.palette.support[0] ?? direction.palette.border,
-                      ].map((color) => (
-                        <div
-                          key={color}
-                          className="h-8 border border-line"
-                          style={{ background: color }}
-                          title={color}
-                        />
-                      ))}
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[9px] text-ink-faint">
-                      <span>{direction.typography.display.family}</span>
-                      <span>+ {direction.typography.body.family}</span>
-                      <span>· {direction.background.type}</span>
-                      <span>· {direction.motion.level}</span>
-                    </div>
-                    <div className="mt-3 max-h-32 overflow-y-auto border-t border-line pt-2">
-                      {directions.slice(0, 5).map((step) => (
-                        <div
-                          key={step.level}
-                          className="flex items-baseline justify-between border-b border-line/50 py-1 text-[11px]"
-                        >
-                          <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink-faint">
-                            {step.level}
-                          </span>
-                          <span className="text-ink-soft">{step.size}</span>
-                          <span className="font-mono text-[9px] text-ink-faint">
-                            {step.lineHeight} / {step.weight}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setApplyOpen(true)}
-                      disabled={!config}
-                      className="btn-primary mt-3 w-full !py-1.5 text-xs disabled:opacity-40"
-                      title={config ? "Write this direction to .antislop" : "Initialise the project first"}
-                    >
-                      Apply to project
-                    </button>
+              {direction ? (
+                <div className="tk-sunken mt-2 p-2">
+                  <div className="text-[12px] font-bold">{direction.name}</div>
+                  <p className="mt-0.5 text-[10.5px] leading-snug text-ink-muted">
+                    {direction.summary}
+                  </p>
+                  <div className="mt-1.5 grid grid-cols-5 gap-1">
+                    {[
+                      direction.palette.background,
+                      direction.palette.surface,
+                      direction.palette.ink,
+                      direction.palette.accent,
+                      direction.palette.support[0] ?? direction.palette.border,
+                    ].map((color) => (
+                      <div
+                        key={color}
+                        className="h-7 border border-ink"
+                        style={{ background: color }}
+                        title={color}
+                      />
+                    ))}
                   </div>
-                ) : null}
-              </div>
-            </section>
-
-            <section>
-              <SectionLabel className="mb-2">Rules preview</SectionLabel>
-              <p className="text-[11px] leading-relaxed text-ink-muted">
-                The project rules are plain Markdown. They travel with the repository and
-                are read by MCP clients and coding agents.{" "}
-                {config ? (
+                  <div className="mt-1 font-mono text-[9px] text-ink-muted">
+                    {direction.typography.display.family} / {direction.typography.body.family} ·{" "}
+                    {direction.background.type} · {direction.motion.level}
+                  </div>
+                  <div className="mt-1 max-h-24 overflow-y-auto">
+                    {hierarchy.slice(0, 5).map((step) => (
+                      <div key={step.level} className="ledger-row !py-0.5 text-[10.5px]">
+                        <span className="text-ink-muted">{step.level}</span>
+                        <span>{step.size}</span>
+                        <span className="text-ink-muted">
+                          {step.lineHeight} / {step.weight}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setRulesOpen(true)}
-                    className="underline decoration-line underline-offset-2 hover:text-ink"
+                    onClick={() => setApplyOpen(true)}
+                    disabled={!config}
+                    className="btn mt-1.5 w-full"
+                    title={config ? "Write this direction to .antislop" : "Initialise the project first"}
                   >
-                    Open rules.md
+                    Apply to project…
                   </button>
-                ) : (
-                  "Initialise the project to write them."
-                )}
+                </div>
+              ) : null}
+            </fieldset>
+
+            <fieldset className="tk-group">
+              <legend>Rules</legend>
+              <p className="text-[10.5px] leading-snug text-ink-muted">
+                Project rules are plain Markdown and travel with the repository.
               </p>
-            </section>
+              {config ? (
+                <button
+                  type="button"
+                  onClick={() => setRulesOpen(true)}
+                  className="mt-1 text-[10px] text-[#0000ee] underline"
+                >
+                  Open .antislop/rules.md
+                </button>
+              ) : null}
+            </fieldset>
           </div>
         </div>
       )}
@@ -676,21 +568,20 @@ export function ProjectView({
         title="Initialise AntiSlop"
         footer={
           <>
-            <button type="button" className="btn-quiet" onClick={() => setInitOpen(false)}>
+            <button type="button" className="btn" onClick={() => setInitOpen(false)}>
               Cancel
             </button>
-            <button type="button" className="btn-primary" onClick={init} disabled={initing}>
+            <button type="button" className="btn btn-primary" onClick={init} disabled={initing}>
               {initing ? <Spinner /> : null}
-              Write .antislop files
+              Write files
             </button>
           </>
         }
       >
-        <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-ink-muted">
-            This creates <code className="font-mono text-xs">.antislop/config.json</code> and{" "}
-            <code className="font-mono text-xs">.antislop/rules.md</code>. No source file is
-            modified.
+        <div className="space-y-2">
+          <p className="text-[11px] leading-relaxed">
+            Creates <code className="font-mono">.antislop/config.json</code> and{" "}
+            <code className="font-mono">.antislop/rules.md</code>. No source file is modified.
           </p>
           <Field label="Brief" htmlFor="init-brief">
             <textarea
@@ -699,17 +590,17 @@ export function ProjectView({
               onChange={(event) => setInitBrief(event.target.value)}
               rows={3}
               placeholder="What the site is for, who it serves, and how it should feel."
-              className="field resize-none text-[12.5px]"
+              className="field !min-h-[58px] resize-none !text-[11px]"
             />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             <Field label="Industry" htmlFor="init-industry">
               <input
                 id="init-industry"
                 value={initIndustry}
                 onChange={(event) => setInitIndustry(event.target.value)}
                 placeholder="fintech"
-                className="field text-[12.5px]"
+                className="field !text-[11px]"
               />
             </Field>
             <Field label="Direction id (optional)" htmlFor="init-direction">
@@ -718,7 +609,7 @@ export function ProjectView({
                 value={initDirection}
                 onChange={(event) => setInitDirection(event.target.value)}
                 placeholder="editorial-ledger"
-                className="field font-mono text-[11px]"
+                className="field font-mono !text-[10.5px]"
               />
             </Field>
           </div>
@@ -733,27 +624,21 @@ export function ProjectView({
         title={direction ? `Apply ${direction.name}?` : "Apply direction"}
         footer={
           <>
-            <button type="button" className="btn-quiet" onClick={() => setApplyOpen(false)}>
+            <button type="button" className="btn" onClick={() => setApplyOpen(false)}>
               Cancel
             </button>
-            <button type="button" className="btn-primary" onClick={apply} disabled={applying}>
+            <button type="button" className="btn btn-primary" onClick={apply} disabled={applying}>
               {applying ? <Spinner /> : null}
               Apply and write tokens
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-ink-muted">
-          This replaces the project's design tokens in{" "}
-          <code className="font-mono text-xs">.antislop/config.json</code> and regenerates{" "}
-          <code className="font-mono text-xs">rules.md</code>. Source files are untouched.
-          Existing components will not change until you implement the new tokens.
+        <p className="text-[11px] leading-relaxed">
+          Replaces the project's design tokens in{" "}
+          <code className="font-mono">.antislop/config.json</code> and regenerates{" "}
+          <code className="font-mono">rules.md</code>. Source files are untouched.
         </p>
-        {!config ? (
-          <p className="mt-3 border border-ochre/40 bg-ochre/5 px-3 py-2 text-xs text-ink-muted">
-            This project has no config yet. Initialise it first so the direction has a home.
-          </p>
-        ) : null}
       </Modal>
 
       <Modal
@@ -763,17 +648,12 @@ export function ProjectView({
         title=".antislop/rules.md"
         wide
         footer={
-          <>
-            <span className="mr-auto font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">
-              Read by agents · travels with the repo
-            </span>
-            <button type="button" className="btn-secondary" onClick={() => setRulesOpen(false)}>
-              Close
-            </button>
-          </>
+          <button type="button" className="btn" onClick={() => setRulesOpen(false)}>
+            Close
+          </button>
         }
       >
-        <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap border border-line bg-canvas p-4 font-mono text-[11px] leading-relaxed text-ink-soft">
+        <pre className="tk-sunken max-h-[60vh] overflow-auto whitespace-pre-wrap p-2 font-mono text-[10.5px] leading-relaxed">
           {config?.rules ?? inspection?.config?.rules ?? "No rules generated yet."}
         </pre>
       </Modal>

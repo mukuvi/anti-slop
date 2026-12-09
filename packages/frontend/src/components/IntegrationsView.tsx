@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Terminal, Wrench } from "lucide-react";
 import { api, ApiError } from "../lib/api";
-import { copyText, cx } from "../lib/format";
+import { copyText } from "../lib/format";
 import type { IntegrationsResponse } from "../lib/types";
-import { CopyButton, EmptyState, ErrorBanner, SectionLabel, Tabs } from "./ui";
+import { CopyButton, EmptyState, ErrorBanner, Tabs } from "./ui";
 
 const TOOL_COPY: Record<string, string> = {
   analyze_design: "Project or URL context, score, findings and a direction in one call.",
@@ -37,64 +36,56 @@ export function IntegrationsView() {
   const integration = data?.integrations.find((entry) => entry.id === active);
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-8 sm:py-10">
-      <div className="label mb-3">Integration</div>
-      <h2 className="max-w-[24ch] font-display text-[36px] leading-[1.03] tracking-[-0.02em] text-ink sm:text-[46px]">
-        Bring the critic into the tool you already use.
-      </h2>
-      <p className="mt-3 max-w-[66ch] text-sm leading-relaxed text-ink-muted">
-        AntiSlop does not replace your coding assistant. It gives that assistant a design
-        memory, a review gate and eight read-only MCP tools. Where a client supports stdio
-        MCP, use MCP. Otherwise use the generated project instructions and the CLI.
+    <div className="p-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-1">
+        <h2 className="text-[14px] font-bold">Integrations</h2>
+        <span className="text-[10px] text-ink-muted">MCP, CLI and project instructions</span>
+      </div>
+      <p className="mt-1 max-w-[90ch] text-[11px] leading-relaxed text-ink-muted">
+        AntiSlop plugs into an existing coding assistant. Where the client supports stdio
+        MCP, use MCP. Otherwise use the CLI and the generated project rules.
       </p>
 
-      {error ? <div className="mt-5"><ErrorBanner message={error} /></div> : null}
+      {error ? <div className="mt-2"><ErrorBanner message={error} /></div> : null}
 
       {data ? (
         <>
-          <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <div className="border border-line bg-canvas p-4">
-              <SectionLabel className="mb-2 flex items-center gap-2">
-                <Terminal size={11} /> MCP server
-              </SectionLabel>
-              <code className="block break-all font-mono text-[10.5px] leading-relaxed text-ink-soft">
-                {data.mcpServerPath}
-              </code>
-              <div className="mt-3 flex items-center gap-2">
+          <div className="mt-2 grid gap-2 lg:grid-cols-2">
+            <fieldset className="tk-group !mt-0">
+              <legend>MCP server</legend>
+              <div className="break-all font-mono text-[10px]">{data.mcpServerPath}</div>
+              <div className="mt-1.5 flex items-center gap-2">
                 <CopyButton value={data.mcpServerPath} label="Copy path" />
-                <span className="font-mono text-[9px] text-ink-faint">
+                <span className="text-[10px] text-ink-muted">
                   stdio · {data.tools.length} tools
                 </span>
               </div>
-            </div>
-            <div className="border border-line bg-canvas p-4">
-              <SectionLabel className="mb-2 flex items-center gap-2">
-                <Wrench size={11} /> CLI
-              </SectionLabel>
-              <code className="block break-all font-mono text-[10.5px] leading-relaxed text-ink-soft">
+            </fieldset>
+            <fieldset className="tk-group !mt-0">
+              <legend>CLI</legend>
+              <div className="break-all font-mono text-[10px]">
                 node {data.cliPath} analyze
-              </code>
-              <div className="mt-3 flex items-center gap-2">
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  className="btn"
                   onClick={async () => {
                     const ok = await copyText(`node "${data.cliPath}" analyze`);
                     setCopiedCommand(ok);
-                    window.setTimeout(() => setCopiedCommand(false), 1500);
+                    window.setTimeout(() => setCopiedCommand(false), 1400);
                   }}
-                  className="inline-flex items-center gap-1.5 border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted hover:border-ink hover:text-ink"
                 >
-                  {copiedCommand ? <Check size={11} /> : <Copy size={11} />}
                   {copiedCommand ? "Copied" : "Copy command"}
                 </button>
-                <span className="font-mono text-[9px] text-ink-faint">
+                <span className="text-[10px] text-ink-muted">
                   init · analyze · review · improve · rules · mcp
                 </span>
               </div>
-            </div>
+            </fieldset>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-2">
             <Tabs
               value={active}
               onChange={setActive}
@@ -105,92 +96,80 @@ export function IntegrationsView() {
             />
           </div>
 
-          {integration ? (
-            <div className="mt-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="border border-ink px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-ink">
-                  {integration.mechanism === "both"
-                    ? "MCP + instructions"
-                    : integration.mechanism === "mcp"
-                      ? "MCP"
-                      : "Instructions"}
-                </span>
-                <span
-                  className={cx(
-                    "border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em]",
-                    integration.status === "implemented"
-                      ? "border-moss/40 bg-moss/5 text-moss"
-                      : "border-ochre/50 bg-ochre/5 text-[#7a5a18]",
-                  )}
-                >
-                  {integration.status}
-                </span>
-              </div>
-              <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-ink-soft">
-                {integration.summary}
-              </p>
-
-              <ol className="mt-4 space-y-2 border-y border-line py-4">
-                {integration.steps.map((step, index) => (
-                  <li key={step} className="flex gap-3 text-xs leading-relaxed text-ink-muted">
-                    <span className="font-mono text-[9px] text-ink-faint">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-
-              <div className="mt-5 space-y-5">
-                {integration.files.map((file) => (
-                  <div key={file.path} className="border border-line">
-                    <div className="flex items-center justify-between border-b border-line bg-paper px-3 py-2">
-                      <span className="font-mono text-[10px] text-ink">
-                        {file.path}
-                      </span>
-                      <CopyButton value={file.content} label="Copy file" />
-                    </div>
-                    <pre className="max-h-[360px] overflow-auto bg-[#14170f] p-4 text-[11.5px] leading-relaxed text-[#ECE9DF]">
-                      <code>{file.content}</code>
-                    </pre>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mt-10 border-t border-ink pt-5">
-            <SectionLabel className="mb-3">MCP tools</SectionLabel>
-            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              {data.tools.map((tool, index) => (
-                <div key={tool} className="flex gap-3 border-b border-line pb-3">
-                  <span className="mt-0.5 font-mono text-[9px] text-ink-faint">
-                    {String(index + 1).padStart(2, "0")}
+          <div className="tk-tabpanel mt-0 bg-white p-2">
+            {integration ? (
+              <div>
+                <div className="flex flex-wrap items-center gap-2 border-b border-line pb-1">
+                  <span className="font-mono text-[9.5px] font-bold">
+                    [{integration.mechanism === "both"
+                      ? "MCP + instructions"
+                      : integration.mechanism === "mcp"
+                        ? "MCP"
+                        : "instructions"}]
                   </span>
-                  <div>
-                    <code className="font-mono text-[11px] text-ink">{tool}</code>
-                    <p className="mt-1 text-[11.5px] leading-snug text-ink-muted">
-                      {TOOL_COPY[tool] ?? "Read-only design intelligence tool."}
-                    </p>
+                  <span
+                    className={
+                      integration.status === "implemented"
+                        ? "font-mono text-[9.5px] text-moss"
+                        : "font-mono text-[9.5px] text-ochre"
+                    }
+                  >
+                    [{integration.status}]
+                  </span>
+                </div>
+                <p className="mt-1.5 max-w-[90ch] text-[11px] leading-relaxed">
+                  {integration.summary}
+                </p>
+
+                <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-[10.5px] leading-relaxed">
+                  {integration.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+
+                <div className="mt-2 space-y-2">
+                  {integration.files.map((file) => (
+                    <fieldset key={file.path} className="tk-group">
+                      <legend>{file.path}</legend>
+                      <div className="mb-1 flex justify-end">
+                        <CopyButton value={file.content} label="Copy file" />
+                      </div>
+                      <pre className="tk-sunken max-h-[320px] overflow-auto p-2 font-mono text-[10px] leading-relaxed">
+                        <code>{file.content}</code>
+                      </pre>
+                    </fieldset>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <fieldset className="tk-group mt-2">
+            <legend>MCP tools</legend>
+            <div className="grid gap-x-4 gap-y-0.5 sm:grid-cols-2">
+              {data.tools.map((tool) => (
+                <div key={tool} className="border-b border-line/60 py-1">
+                  <div className="font-mono text-[10.5px] font-bold">{tool}</div>
+                  <div className="text-[10px] leading-snug text-ink-muted">
+                    {TOOL_COPY[tool] ?? "Read-only design intelligence tool."}
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          <div className="mt-8 border border-line bg-canvas px-4 py-3">
-            <SectionLabel className="mb-1">Compatibility, stated plainly</SectionLabel>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              The MCP server is implemented over stdio and tested with an MCP client. Claude
-              Code and Cursor read project MCP files; Windsurf reads mcp_config.json. Where
-              a client does not support MCP, the generated instructions and CLI are adapters,
-              not tool-level integration. AntiSlop never claims a client feature it cannot
-              demonstrate.
+          <fieldset className="tk-group">
+            <legend>Compatibility notes</legend>
+            <p className="text-[10.5px] leading-relaxed text-ink-muted">
+              The MCP server is implemented over stdio and tested with an MCP client. OpenCode
+              v2 reads local servers under mcp.servers. Claude Code, Cursor and Windsurf read
+              their own project MCP files; Cursor and Windsurf are marked documented where the
+              client version could not be verified. No tool writes project files.
             </p>
-          </div>
+          </fieldset>
         </>
       ) : !error ? (
-        <div className="mt-8">
+        <div className="mt-2">
           <EmptyState title="Loading integration manifests">
             The backend is assembling paths and snippets from this installation.
           </EmptyState>

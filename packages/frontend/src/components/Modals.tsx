@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Folder, Settings2 } from "lucide-react";
 import { cx, shortPath } from "../lib/format";
 import type { AppConfig } from "../lib/types";
 import { ErrorBanner, Field, Modal, SectionLabel, Spinner } from "./ui";
@@ -42,20 +41,20 @@ export function ProviderModal({
     <Modal
       open={open}
       onClose={onClose}
-      eyebrow="Inference"
+      eyebrow="Provider"
       title="Provider and model"
       wide
       footer={
         <>
-          <button type="button" className="btn-quiet" onClick={onOpenSettings}>
-            <Settings2 size={13} /> Full settings
+          <button type="button" className="btn" onClick={onOpenSettings}>
+            Full settings…
           </button>
-          <button type="button" className="btn-quiet" onClick={onClose}>
+          <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
           <button
             type="button"
-            className="btn-primary"
+            className="btn btn-primary"
             onClick={() => onSave(selected, modelValue)}
             disabled={saving || (selected !== "demo" && !modelValue.trim())}
           >
@@ -65,44 +64,55 @@ export function ProviderModal({
         </>
       }
     >
-      <div className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-2">
-          {config?.providers.map((entry) => {
-            const entryStatus = config.providerStatus.find((item) => item.id === entry.id);
-            const active = selected === entry.id;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => setSelected(entry.id)}
-                className={cx(
-                  "border p-3 text-left transition-colors",
-                  active
-                    ? "border-ink bg-paper"
-                    : "border-line bg-canvas hover:border-ink/50",
-                )}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium text-ink">{entry.label}</span>
-                  <span
-                    className={cx(
-                      "h-1.5 w-1.5 shrink-0",
-                      entryStatus?.configured ? "bg-moss" : "bg-ochre",
-                    )}
+      <div className="space-y-2">
+        <fieldset className="tk-group !mt-0">
+          <legend>Provider</legend>
+          <div className="tk-sunken max-h-64 overflow-y-auto">
+            {[...(config?.providers ?? [])]
+              .sort((a, b) => (a.id === "demo" ? -1 : b.id === "demo" ? 1 : 0))
+              .map((entry) => {
+              const entryStatus = config?.providerStatus.find((item) => item.id === entry.id);
+              return (
+                <label
+                  key={entry.id}
+                  className={cx(
+                    "flex cursor-pointer items-start gap-2 border-b border-line/60 px-2 py-1.5 last:border-0",
+                    selected === entry.id ? "bg-[#e8eef8]" : "hover:bg-[#f0f0f0]",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="provider"
+                    checked={selected === entry.id}
+                    onChange={() => setSelected(entry.id)}
+                    className="mt-0.5 h-3 w-3 accent-[#316ac5]"
                   />
-                </div>
-                <p className="mt-1 text-[11px] leading-snug text-ink-muted">
-                  {entry.description}
-                </p>
-                {entry.modelExamples.length > 0 ? (
-                  <p className="mt-1.5 font-mono text-[9px] text-ink-faint">
-                    {entry.modelExamples.slice(0, 2).join(" · ")}
-                  </p>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
+                  <span className="min-w-0">
+                    <span className="flex items-baseline gap-2">
+                      <span className="text-[11px] font-bold">{entry.label}</span>
+                      <span
+                        className={cx(
+                          "text-[9px]",
+                          entryStatus?.configured ? "text-moss" : "text-ochre",
+                        )}
+                      >
+                        [{entryStatus?.configured ? "configured" : "needs setup"}]
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[10px] leading-snug text-ink-muted">
+                      {entry.description}
+                    </span>
+                    {entry.modelExamples.length > 0 ? (
+                      <span className="mt-0.5 block font-mono text-[9px] text-ink-muted">
+                        {entry.modelExamples.slice(0, 2).join(" · ")}
+                      </span>
+                    ) : null}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
         {selected !== "demo" ? (
           <>
@@ -111,8 +121,8 @@ export function ProviderModal({
               htmlFor="provider-model"
               hint={
                 info?.modelExamples.length
-                  ? `Examples: ${info.modelExamples.join(", ")}. The exact id is not hardcoded.`
-                  : "Enter the exact model id. Custom endpoints use whatever id they expose."
+                  ? `Examples: ${info.modelExamples.join(", ")}. The id is not hardcoded.`
+                  : "Enter the exact model id."
               }
             >
               <input
@@ -120,32 +130,31 @@ export function ProviderModal({
                 value={modelValue}
                 onChange={(event) => setModelValue(event.target.value)}
                 placeholder={info?.modelExamples[0] ?? "model-id"}
-                className="field font-mono text-[12px]"
+                className="field font-mono !text-[10.5px]"
                 spellCheck={false}
               />
             </Field>
             {status && !status.configured ? (
-              <div className="border border-ochre/50 bg-ochre/5 px-3 py-2">
-                <p className="text-xs leading-relaxed text-ink-soft">{status.detail}</p>
+              <div className="tk-sunken border-ochre px-2 py-1.5 text-[10.5px]">
+                {status.detail}
                 <button
                   type="button"
                   onClick={onOpenSettings}
-                  className="mt-1 text-xs text-vermilion underline underline-offset-2"
+                  className="ml-1 text-[#0000ee] underline"
                 >
-                  Open provider settings
+                  Open settings
                 </button>
               </div>
             ) : null}
             {selected === "opencode" ? (
-              <p className="border-l-2 border-line pl-3 text-[11px] leading-relaxed text-ink-muted">
-                OpenCode owns its provider credentials. AntiSlop creates a session on your
-                running server, sends the composed design prompt, waits for the reply and
-                deletes the session.
+              <p className="text-[10px] leading-relaxed text-ink-muted">
+                OpenCode owns its provider credentials. AntiSlop creates a session on the
+                running server, sends the prompt, waits for the reply and deletes the session.
               </p>
             ) : null}
           </>
         ) : (
-          <div className="border border-line bg-canvas px-3 py-3 text-xs leading-relaxed text-ink-muted">
+          <div className="tk-sunken px-2 py-1.5 text-[10.5px] leading-relaxed">
             Demo mode makes no model call. It runs the design engine, inspector and rules
             engine locally and labels every answer.
           </div>
@@ -184,28 +193,28 @@ export function ProjectModal({
     <Modal
       open={open}
       onClose={onClose}
-      eyebrow="Project context"
+      eyebrow="Project"
       title="Attach a directory"
       footer={
         <>
-          <button type="button" className="btn-quiet" onClick={onClose}>
+          <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
           <button
             type="button"
-            className="btn-primary"
+            className="btn btn-primary"
             onClick={() => onAttach(value.trim() || ".")}
             disabled={attaching}
           >
-            {attaching ? <Spinner /> : <Folder size={13} />}
+            {attaching ? <Spinner /> : null}
             Inspect and attach
           </button>
         </>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-2">
         <Field
-          label="Absolute or relative path"
+          label="Directory"
           htmlFor="attach-path"
           hint="The backend rejects paths outside ANTISLOP_ALLOWED_ROOTS."
         >
@@ -214,52 +223,43 @@ export function ProjectModal({
             value={value}
             onChange={(event) => setValue(event.target.value)}
             placeholder="/path/to/your/site"
-            className="field font-mono text-[11px]"
+            className="field font-mono !text-[10.5px]"
             spellCheck={false}
           />
         </Field>
 
         {config?.settings.recentProjects.length ? (
-          <div>
-            <SectionLabel className="mb-2">Recent</SectionLabel>
-            <div className="space-y-1">
+          <fieldset className="tk-group">
+            <legend>Recent</legend>
+            <div className="tk-sunken max-h-40 overflow-y-auto">
               {config.settings.recentProjects.map((path) => (
                 <button
                   key={path}
                   type="button"
                   onClick={() => setValue(path)}
-                  className={cx(
-                    "flex w-full items-center justify-between border px-2 py-1.5 text-left transition-colors",
-                    value === path
-                      ? "border-ink bg-paper"
-                      : "border-line bg-canvas hover:border-ink/50",
-                  )}
+                  className="flex w-full items-baseline justify-between gap-2 border-b border-line/60 px-2 py-1 text-left text-[10.5px] last:border-0 hover:bg-[#e8eef8]"
                 >
-                  <span className="truncate font-mono text-[10px] text-ink-soft">
-                    {shortPath(path)}
-                  </span>
-                  <span className="ml-3 shrink-0 font-mono text-[9px] text-ink-faint">
-                    use
-                  </span>
+                  <span className="truncate font-mono">{shortPath(path)}</span>
+                  <span className="shrink-0 text-[9px] text-ink-muted">use</span>
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
         ) : null}
 
-        <div className="border-t border-line pt-3">
-          <SectionLabel className="mb-1">Allowed roots</SectionLabel>
+        <fieldset className="tk-group">
+          <legend>Allowed roots</legend>
           {config?.allowedRoots.map((root) => (
             <button
               key={root}
               type="button"
               onClick={() => setValue(root)}
-              className="block w-full break-all text-left font-mono text-[9.5px] leading-relaxed text-ink-faint hover:text-ink"
+              className="block w-full break-all text-left font-mono text-[9.5px] text-ink-muted hover:text-[#0000ee] hover:underline"
             >
               {root}
             </button>
           ))}
-        </div>
+        </fieldset>
 
         {error ? <ErrorBanner message={error} /> : null}
       </div>

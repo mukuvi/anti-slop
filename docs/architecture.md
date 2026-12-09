@@ -136,8 +136,9 @@ The direction engine is not a random theme picker. It has four stages:
 Fourteen archetypes cover fintech, developer portfolios, luxury, SaaS, agencies, public
 sector, healthcare, education, commerce, architecture, entertainment, wellness, technical
 infrastructure and modernist catalogues. They deliberately do not share one palette or
-font pairing. The example site uses `market-stall`, while the AntiSlop dashboard uses its
-own editorial instrument system.
+font pairing. The example site uses `market-stall`. The AntiSlop dashboard deliberately uses a
+Tkinter-inspired desktop workstation instead: grey chrome, bevels, a menu bar, notebook
+tabs, a sessions tree and a status bar.
 
 ## Anti-slop engine
 

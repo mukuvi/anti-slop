@@ -288,6 +288,11 @@ async function configPayload() {
     loadCredentials(),
     checkBrowser(),
   ]);
+  const recentProjects = settings.recentProjects.filter((entry) =>
+    env.allowedRoots.some(
+      (root) => entry === root || entry.startsWith(`${root}/`),
+    ),
+  );
   return {
     settings: {
       provider: settings.provider,
@@ -295,7 +300,7 @@ async function configPayload() {
       temperature: settings.temperature,
       maxTokens: settings.maxTokens,
       vision: settings.vision,
-      recentProjects: settings.recentProjects,
+      recentProjects,
     },
     credentials: credentialStatus(credentials),
     providers: PROVIDERS,

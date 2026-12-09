@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, RefreshCw } from "lucide-react";
 import {
   api,
   ApiError,
@@ -23,7 +22,7 @@ import type {
   Session,
   View,
 } from "./lib/types";
-import { Sidebar } from "./components/Sidebar";
+import { SessionPane } from "./components/SessionPane";
 import { TopBar } from "./components/TopBar";
 import { Chat } from "./components/Chat";
 import { ContextPanel } from "./components/ContextPanel";
@@ -32,6 +31,7 @@ import { ProjectView } from "./components/ProjectView";
 import { IntegrationsView } from "./components/IntegrationsView";
 import { SettingsView } from "./components/SettingsView";
 import { ProjectModal, ProviderModal } from "./components/Modals";
+import { Modal } from "./components/ui";
 
 const VIEWS: View[] = ["workspace", "review", "project", "integrations", "settings"];
 
@@ -76,11 +76,13 @@ export default function App() {
   );
   const [providerModal, setProviderModal] = useState(false);
   const [projectModal, setProjectModal] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [savingProvider, setSavingProvider] = useState(false);
   const [providerError, setProviderError] = useState<string | null>(null);
   const [attaching, setAttaching] = useState(false);
   const [attachError, setAttachError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const newChatRef = useRef<() => void>(() => {});
 
   const activeSession = useMemo(
     () => sessions.find((session) => session.id === activeId) ?? sessions[0]!,
@@ -94,6 +96,61 @@ export default function App() {
     return null;
   }, [activeSession]);
 
+  const attachedAnalysis = useMemo<AnalysisEvent | null>(() => {
+    if (!inspection) return null;
+    const project = inspection.project;
+    const system = inspection.config?.designSystem;
+    return {
+      project: {
+        name: project.name,
+        root: project.root,
+        framework: project.framework,
+        frameworkVersion: project.frameworkVersion,
+        styling: project.styling,
+        typescript: project.typescript,
+        components: project.components.length,
+        pages: project.pages,
+        hasAntiSlop: project.hasAntiSlop,
+        signals: project.signals,
+        warnings: project.warnings,
+      },
+      direction: system
+        ? {
+            id: inspection.config?.design.directionId ?? "stored",
+            name: inspection.config?.design.directionName ?? "Stored system",
+            summary: "Loaded from .antislop/config.json.",
+            industry: inspection.config?.design.industry ?? "unspecified",
+            palette: {
+              background: system.colors.background ?? "#ffffff",
+              surface: system.colors.surface ?? "#ffffff",
+              ink: system.colors.ink ?? "#000000",
+              muted: system.colors.muted ?? "#444444",
+              accent: system.colors.accent ?? "#316ac5",
+              accentInk: system.colors.accentInk ?? "#ffffff",
+              border: system.colors.border ?? "#9a9a9a",
+              support: [
+                system.colors.support1 ?? system.colors.accent ?? "#316ac5",
+                system.colors.support2 ?? system.colors.muted ?? "#444444",
+              ],
+              rationale: "Stored palette.",
+              contrastNotes: [],
+            },
+            fonts: {
+              display: system.typography.display,
+              body: system.typography.body,
+              mono: system.typography.mono,
+            },
+            background: "configured",
+            motion: "configured",
+            radius: system.radii.sm ?? "0px",
+          }
+        : null,
+      review: null,
+    };
+  }, [inspection]);
+
+  const contextAnalysis = latestAnalysis ?? attachedAnalysis;
+
   const loadConfig = useCallback(async () => {
     setConfigError(null);
     try {
@@ -101,7 +158,14 @@ export default function App() {
       setConfig(next);
       setProvider(next.settings.provider || "demo");
       setModel(next.settings.model);
-      if (!projectPath && next.settings.recentProjects[0]) {
+      const insideAllowedRoot = (value: string) =>
+        next.allowedRoots.some(
+          (root) => value === root || value.startsWith(`${root}/`),
+        );
+      if (projectPath && !insideAllowedRoot(projectPath)) {
+        setProjectPath("");
+        setInspection(null);
+      } else if (!projectPath && next.settings.recentProjects[0]) {
         setProjectPath(next.settings.recentProjects[0]);
       }
     } catch (caught) {
@@ -374,6 +438,7 @@ export default function App() {
     setView("workspace");
     setChatError(null);
   };
+  newChatRef.current = newChat;
 
   const deleteSession = (id: string) => {
     const session = sessions.find((entry) => entry.id === id);
@@ -445,111 +510,152 @@ export default function App() {
     return entry?.label ?? provider;
   }, [config, provider]);
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      const key = event.key.toLowerCase();
+      if (key === "n") {
+        event.preventDefault();
+        newChatRef.current();
+      } else if (key === "o") {
+        event.preventDefault();
+        setAttachError(null);
+        setProjectModal(true);
+      } else if (key === "i") {
+        event.preventDefault();
+        setSidebarOpen(true);
+      } else if (key === ",") {
+        event.preventDefault();
+        setView("settings");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!config && !configError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper">
-        <div className="text-center">
-          <div className="flex items-baseline justify-center gap-1.5">
-            <span className="font-display text-4xl text-ink">AntiSlop</span>
-            <span className="mb-1.5 h-2.5 w-2.5 bg-vermilion" />
+        <fieldset className="tk-group !mt-0 w-[320px]">
+          <legend>AntiSlop</legend>
+          <div className="text-[12px] font-bold">Starting workstation…</div>
+          <div className="mt-1 text-[11px] text-ink-muted">
+            Reading project and provider state from the local API.
           </div>
-          <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-            Reading project and provider state
-          </div>
-        </div>
+        </fieldset>
       </div>
     );
   }
 
   if (!config && configError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-paper px-6">
-        <div className="w-full max-w-lg border border-line bg-canvas p-6">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-vermilion">
-            <AlertTriangle size={13} /> Backend unavailable
-          </div>
-          <h1 className="mt-3 font-display text-3xl text-ink">
-            The design engine is offline.
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">{configError}</p>
-          <p className="mt-2 text-xs leading-relaxed text-ink-faint">
+      <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+        <fieldset className="tk-group !mt-0 w-full max-w-lg">
+          <legend>Error</legend>
+          <div className="text-[12px] font-bold text-vermilion">Backend unavailable</div>
+          <p className="mt-1 text-[11px] leading-relaxed">{configError}</p>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-muted">
             Start the API with <code className="font-mono">npm run dev</code>, then retry.
-            The dashboard cannot invent project state while the backend is down.
+            The workstation cannot invent project state while the backend is down.
           </p>
-          <button type="button" onClick={loadConfig} className="btn-primary mt-4">
-            <RefreshCw size={13} /> Retry connection
+          <button type="button" onClick={loadConfig} className="btn mt-2">
+            Retry connection
           </button>
-        </div>
+        </fieldset>
       </div>
     );
   }
 
+  const goToView = (next: View) => {
+    setView(next);
+    setSidebarOpen(false);
+  };
+
   return (
-    <div className="flex h-screen overflow-hidden bg-paper">
-      <Sidebar
+    <div className="flex h-screen flex-col overflow-hidden bg-paper">
+      <TopBar
         view={view}
-        onView={setView}
-        sessions={sessions}
-        activeSessionId={activeId}
-        onSelectSession={(id) => {
-          setActiveId(id);
-          const selected = sessions.find((session) => session.id === id);
-          if (selected?.projectPath) {
-            setProjectPath(selected.projectPath);
-          }
-          setInspection(null);
-        }}
-        onNewSession={newChat}
-        onDeleteSession={deleteSession}
+        title={activeSession.title}
         provider={provider}
         model={model}
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        version={config?.version ?? "0.1.0"}
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          view={view}
-          title={activeSession.title}
-          projectPath={projectPath}
-          provider={provider}
-          model={model}
-          demo={provider === "demo"}
-          onOpenMenu={() => setSidebarOpen(true)}
-          onOpenProvider={() => {
-            setProviderError(null);
-            setProviderModal(true);
-          }}
-          onOpenProject={() => {
+        demo={provider === "demo"}
+        onOpenIndex={() => setSidebarOpen(true)}
+        onOpenProvider={() => {
+          setProviderError(null);
+          setProviderModal(true);
+        }}
+        onOpenProject={() => {
+          setAttachError(null);
+          setProjectModal(true);
+        }}
+        onSelectView={goToView}
+        contextOpen={contextOpen}
+        onToggleContext={() => setContextOpen((value) => !value)}
+        onNewSession={newChat}
+        onInspectProject={() => {
+          if (projectPath) {
+            void inspectProject(projectPath);
+          } else {
             setAttachError(null);
             setProjectModal(true);
+          }
+        }}
+        onAbout={() => setAboutOpen(true)}
+      />
+
+      <div className="flex min-h-0 flex-1">
+        <SessionPane
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          sessions={sessions}
+          activeSessionId={activeId}
+          onSelectSession={(id) => {
+            setActiveId(id);
+            const selected = sessions.find((session) => session.id === id);
+            if (selected?.projectPath) {
+              setProjectPath(selected.projectPath);
+            }
+            setInspection(null);
           }}
-          contextOpen={contextOpen}
-          onToggleContext={() => setContextOpen((value) => !value)}
+          onNewSession={() => {
+            newChat();
+            setSidebarOpen(false);
+          }}
+          onDeleteSession={deleteSession}
         />
 
-        <div className="relative flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 overflow-hidden">
+        <main className="flex min-w-0 flex-1 flex-col px-1.5">
+          <div className="tk-tabpanel flex min-h-0 flex-1 flex-col overflow-hidden">
             {view === "workspace" ? (
-              <Chat
-                session={activeSession}
-                streaming={streaming}
-                error={chatError}
-                onSend={(message) => void sendMessage(message)}
-                onStop={stop}
-                onRegenerate={regenerate}
-                onOpenProject={() => {
-                  setAttachError(null);
-                  setProjectModal(true);
-                }}
-                projectPath={projectPath}
-                providerLabel={providerLabel}
-              />
-            ) : null}
-
-            {view !== "workspace" ? (
-              <div className="h-full overflow-y-auto">
+              <div className="flex min-h-0 flex-1">
+                <Chat
+                  session={activeSession}
+                  streaming={streaming}
+                  error={chatError}
+                  onSend={(message) => void sendMessage(message)}
+                  onStop={stop}
+                  onRegenerate={regenerate}
+                  onOpenProject={() => {
+                    setAttachError(null);
+                    setProjectModal(true);
+                  }}
+                  projectPath={projectPath}
+                  providerLabel={providerLabel}
+                />
+                <ContextPanel
+                  projectPath={projectPath}
+                  analysis={contextAnalysis}
+                  direction={contextAnalysis?.direction ?? null}
+                  onClose={() => setContextOpen(false)}
+                  onOpenProject={() => goToView("project")}
+                  onOpenReview={() => goToView("review")}
+                  onRefresh={refreshContext}
+                  refreshing={inspecting}
+                  mobileOpen={contextOpen}
+                />
+              </div>
+            ) : (
+              <div className="min-h-0 flex-1 overflow-y-auto bg-paper">
                 {view === "review" ? (
                   <ReviewView
                     projectPath={projectPath}
@@ -584,30 +690,49 @@ export default function App() {
                   <SettingsView config={config} onConfig={handleConfig} />
                 ) : null}
               </div>
-            ) : null}
-          </main>
-
-          {view === "workspace" ? (
-            <ContextPanel
-              projectPath={projectPath}
-              analysis={latestAnalysis}
-              direction={latestAnalysis?.direction ?? null}
-              onClose={() => setContextOpen(false)}
-              onOpenProject={() => {
-                setView("project");
-                setContextOpen(false);
-              }}
-              onOpenReview={() => {
-                setView("review");
-                setContextOpen(false);
-              }}
-              onRefresh={refreshContext}
-              refreshing={inspecting}
-              mobileOpen={contextOpen}
-            />
-          ) : null}
-        </div>
+            )}
+          </div>
+        </main>
       </div>
+
+      <footer className="tk-status mx-1.5 mb-1.5 mt-1">
+        <span className="tk-status-cell min-w-[72px]">
+          {streaming ? "Working…" : "Ready"}
+        </span>
+        <span className="tk-status-cell min-w-0 flex-1 truncate">
+          {projectPath || "No project attached"}
+        </span>
+        <span className="tk-status-cell max-w-[220px] truncate">{providerLabel}</span>
+        <span className="tk-status-cell hidden sm:block">UTF-8</span>
+        <span className="tk-status-cell">v{config?.version ?? "0.1.0"}</span>
+      </footer>
+
+      <Modal
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        title="About AntiSlop"
+        eyebrow="AntiSlop 0.1.0"
+        footer={
+          <button type="button" className="btn" onClick={() => setAboutOpen(false)}>
+            OK
+          </button>
+        }
+      >
+        <div className="space-y-2 text-[11px] leading-relaxed">
+          <p>
+            <strong>AntiSlop</strong> is a local design review workstation for AI coding
+            assistants. It reads a project, keeps a written design system, reviews source
+            and rendered output, and exposes the same engine through MCP and the CLI.
+          </p>
+          <p>
+            Demo mode runs the deterministic inspector and rules engine. Configure a provider
+            in Settings to use a model. API keys never reach this browser window.
+          </p>
+          <p className="font-mono text-[10px] text-ink-muted">
+            Provider: {providerLabel} · Project: {projectPath || "none"}
+          </p>
+        </div>
+      </Modal>
 
       <ProviderModal
         open={providerModal}

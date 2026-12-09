@@ -7,7 +7,8 @@ prompt collection.
 
 AntiSlop runs as a local workspace, an HTTP API, an MCP server and a CLI. It works inside
 React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro and plain HTML/CSS projects without
-rebuilding them.
+rebuilding them. The dashboard is deliberately a Tkinter-style desktop workbench: grey
+chrome, bevels, a menu bar, notebook tabs, a sessions tree and a status bar.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -152,7 +153,7 @@ caller passes `apply: true` **and** `approved: true`.
 | `packages/backend` | Express API, SSE chat, provider configuration, project routes, secret storage |
 | `packages/mcp` | MCP stdio server with eight tools |
 | `packages/cli` | Project inspection, review, improvements and MCP launcher |
-| `packages/frontend` | React/Vite/Tailwind dashboard |
+| `packages/frontend` | React/Vite/Tailwind dashboard, styled as a Tkinter-inspired desktop workstation |
 | `examples/example-site` | A deliberately generic page and its improved counterpart |
 | `tests` | Unit and integration tests |
 

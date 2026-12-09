@@ -60,17 +60,14 @@ function renderInline(text: string, prefix: string): ReactNode[] {
 
 function CodeBlock({ language, code }: { language: string; code: string }) {
   return (
-    <div className="group relative my-4 border border-line-dark bg-[#14170f]">
-      <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+    <div className="my-2 border border-line bg-white">
+      <div className="flex items-center justify-between border-b border-line bg-paper-deep px-1.5 py-0.5">
+        <span className="font-mono text-[9.5px] text-ink-muted">
           {language || "text"}
         </span>
-        <CopyButton
-          value={code}
-          className="!border-white/15 !text-white/55 hover:!border-white/40 hover:!text-white"
-        />
+        <CopyButton value={code} className="!min-h-[20px] !px-1.5 !py-0" />
       </div>
-      <pre className="!m-0 !border-0">
+      <pre className="!m-0 !overflow-x-auto !border-0 !bg-white !p-2">
         <code>{code}</code>
       </pre>
     </div>

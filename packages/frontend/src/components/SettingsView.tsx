@@ -1,17 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Check,
-  KeyRound,
-  Loader2,
-  Lock,
-  Server,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
 import { api, ApiError } from "../lib/api";
 import { cx } from "../lib/format";
 import type { AppConfig } from "../lib/types";
-import { CopyButton, ErrorBanner, Field, SectionLabel, Spinner } from "./ui";
+import { CopyButton, ErrorBanner, Field, Spinner } from "./ui";
 
 const VISION_PROVIDERS = ["none", "openai", "anthropic", "gemini", "deepseek", "custom"];
 
@@ -59,11 +50,11 @@ export function SettingsView({
   }, [config]);
 
   useEffect(() => {
-    const credentialEntry = config?.credentials.find((entry) => entry.provider === provider);
+    const entry = config?.credentials.find((item) => item.provider === provider);
     setBaseUrl(
       provider === "opencode"
-        ? credentialEntry?.baseUrl ?? "http://127.0.0.1:4096"
-        : credentialEntry?.baseUrl ?? "",
+        ? entry?.baseUrl ?? "http://127.0.0.1:4096"
+        : entry?.baseUrl ?? "",
     );
     setApiKey("");
   }, [provider, config]);
@@ -86,7 +77,7 @@ export function SettingsView({
       onConfig(next);
       setApiKey("");
       setSaved(true);
-      window.setTimeout(() => setSaved(false), 2200);
+      window.setTimeout(() => setSaved(false), 1800);
     } catch (caught) {
       const apiError = caught instanceof ApiError ? caught : null;
       setError({
@@ -105,78 +96,59 @@ export function SettingsView({
       const next = await api.deleteCredential(provider);
       onConfig(next);
     } catch (caught) {
-      setError({ message: caught instanceof Error ? caught.message : "Could not clear the key." });
+      setError({ message: caught instanceof Error ? caught.message : "Could not clear key." });
     } finally {
       setClearing(false);
     }
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] px-4 py-8 sm:px-8 sm:py-10">
-      <div className="label mb-3">Settings</div>
-      <h2 className="max-w-[22ch] font-display text-[36px] leading-[1.03] tracking-[-0.02em] text-ink sm:text-[46px]">
-        Choose a model. Keep the keys off the client.
-      </h2>
-      <p className="mt-3 max-w-[66ch] text-sm leading-relaxed text-ink-muted">
-        AntiSlop works without a model. When one is configured, the backend calls it with
-        project context and the design rules. The browser never receives a key.
+    <div className="p-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-1">
+        <h2 className="text-[14px] font-bold">Settings</h2>
+        <span className="text-[10px] text-ink-muted">Provider, model and server</span>
+      </div>
+      <p className="mt-1 max-w-[90ch] text-[11px] leading-relaxed text-ink-muted">
+        Keys are stored on the backend and never returned to this window. Demo mode requires
+        no provider.
       </p>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-        <section>
-          <div className="flex items-center justify-between border-b border-ink pb-2">
-            <SectionLabel>Model provider</SectionLabel>
-            <span
-              className={cx(
-                "flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.1em]",
-                status?.configured ? "text-moss" : "text-ochre",
-              )}
-            >
-              <span
-                className={cx("h-1.5 w-1.5", status?.configured ? "bg-moss" : "bg-ochre")}
-              />
-              {status?.configured ? "Configured" : "Needs setup"}
-            </span>
-          </div>
-
-          <div className="mt-4 space-y-4">
-            <Field label="Provider" htmlFor="provider">
-              <select
-                id="provider"
-                value={provider}
-                onChange={(event) => setProvider(event.target.value)}
-                className="field"
-              >
-                {config?.providers.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+      <div className="mt-2 grid gap-2 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="space-y-2">
+          <fieldset className="tk-group !mt-0">
+            <legend>Model provider</legend>
+            <div className="grid items-end gap-2 sm:grid-cols-[1fr_1fr]">
+              <Field label="Provider" htmlFor="provider">
+                <select
+                  id="provider"
+                  value={provider}
+                  onChange={(event) => setProvider(event.target.value)}
+                  className="field"
+                >
+                  {config?.providers.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <div className="pb-1.5 text-[10px]">
+                <span
+                  className={cx(
+                    "font-bold",
+                    status?.configured ? "text-moss" : "text-ochre",
+                  )}
+                >
+                  {status?.configured ? "configured" : "not configured"}
+                </span>
+                <div className="text-ink-muted">{status?.detail}</div>
+              </div>
+            </div>
 
             {info ? (
-              <div className="border-l-2 border-line pl-3">
-                <p className="text-xs leading-relaxed text-ink-muted">{info.description}</p>
-                <div className="mt-1.5 flex flex-wrap gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">
-                  <span>{info.supportsStreaming ? "streaming" : "buffered"}</span>
-                  <span>·</span>
-                  <span>{info.requiresKey ? "server key" : "no key"}</span>
-                  {info.docsUrl ? (
-                    <>
-                      <span>·</span>
-                      <a
-                        href={info.docsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline decoration-line underline-offset-2 hover:text-ink"
-                      >
-                        provider docs
-                      </a>
-                    </>
-                  ) : null}
-                </div>
-              </div>
+              <p className="mt-1 text-[10.5px] leading-snug text-ink-muted">
+                {info.description}
+              </p>
             ) : null}
 
             {provider !== "demo" ? (
@@ -184,10 +156,11 @@ export function SettingsView({
                 <Field
                   label="Model id"
                   htmlFor="model"
+                  className="mt-2"
                   hint={
                     info?.modelExamples.length
-                      ? `Examples: ${info.modelExamples.join(", ")}. Any model id the provider accepts works.`
-                      : "AntiSlop does not hardcode a model. Enter the exact id from the provider."
+                      ? `Examples: ${info.modelExamples.join(", ")}. The id is not hardcoded.`
+                      : "Enter the exact model id exposed by the provider."
                   }
                 >
                   <input
@@ -195,7 +168,7 @@ export function SettingsView({
                     value={model}
                     onChange={(event) => setModel(event.target.value)}
                     placeholder={info?.modelExamples[0] ?? "model-id"}
-                    className="field font-mono text-[12px]"
+                    className="field font-mono !text-[10.5px]"
                     list="model-examples"
                     spellCheck={false}
                   />
@@ -209,10 +182,11 @@ export function SettingsView({
                 <Field
                   label={provider === "opencode" ? "OpenCode server URL" : "Endpoint (optional)"}
                   htmlFor="base-url"
+                  className="mt-2"
                   hint={
                     provider === "opencode"
-                      ? "Start it with `opencode serve`. AntiSlop creates one session per request and deletes it afterwards."
-                      : "Leave blank for the provider default, or point at a proxy or local OpenAI-compatible server."
+                      ? "Start with `opencode serve`. One session is created per request and deleted."
+                      : "Leave blank for the provider default. Include /v1 for OpenAI-compatible servers."
                   }
                 >
                   <input
@@ -224,7 +198,7 @@ export function SettingsView({
                         ? "http://127.0.0.1:4096"
                         : "https://api.example.com/v1"
                     }
-                    className="field font-mono text-[11px]"
+                    className="field font-mono !text-[10.5px]"
                     spellCheck={false}
                   />
                 </Field>
@@ -233,20 +207,21 @@ export function SettingsView({
                   <Field
                     label="API key"
                     htmlFor="api-key"
+                    className="mt-2"
                     hint={
                       credential?.hasKey
-                        ? `A key is already configured (${credential.source}). Leave blank to keep it.`
-                        : "Stored server-side in the AntiSlop home directory with mode 0600."
+                        ? `A key is stored (${credential.source}). Leave blank to keep it.`
+                        : "Stored server-side with mode 0600."
                     }
                   >
-                    <div className="flex gap-2">
+                    <div className="flex gap-1">
                       <input
                         id="api-key"
                         type="password"
                         value={apiKey}
                         onChange={(event) => setApiKey(event.target.value)}
-                        placeholder={credential?.hasKey ? "••••••••••••" : "sk-…"}
-                        className="field font-mono text-[11px]"
+                        placeholder={credential?.hasKey ? "••••••••" : "sk-…"}
+                        className="field font-mono !text-[10.5px]"
                         autoComplete="off"
                         spellCheck={false}
                       />
@@ -255,18 +230,17 @@ export function SettingsView({
                           type="button"
                           onClick={clearKey}
                           disabled={clearing}
-                          className="btn-quiet shrink-0 border-line !px-2"
+                          className="btn shrink-0"
                           aria-label="Clear stored key"
-                          title="Clear stored key"
                         >
-                          {clearing ? <Spinner /> : <Trash2 size={13} />}
+                          {clearing ? <Spinner /> : "Clear"}
                         </button>
                       ) : null}
                     </div>
                   </Field>
                 ) : null}
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="mt-2 grid grid-cols-2 gap-2">
                   <Field label="Temperature" htmlFor="temperature">
                     <input
                       id="temperature"
@@ -276,7 +250,7 @@ export function SettingsView({
                       step={0.05}
                       value={temperature}
                       onChange={(event) => setTemperature(Number(event.target.value))}
-                      className="field font-mono text-[12px]"
+                      className="field font-mono !text-[10.5px]"
                     />
                   </Field>
                   <Field label="Max tokens" htmlFor="max-tokens">
@@ -288,43 +262,36 @@ export function SettingsView({
                       step={128}
                       value={maxTokens}
                       onChange={(event) => setMaxTokens(Number(event.target.value))}
-                      className="field font-mono text-[12px]"
+                      className="field font-mono !text-[10.5px]"
                     />
                   </Field>
                 </div>
               </>
             ) : (
-              <div className="border border-ochre/40 bg-ochre/5 px-3 py-3">
-                <p className="text-xs leading-relaxed text-ink-soft">
-                  Demo mode is fully functional for inspection and review. Chat answers come
-                  from the deterministic design engine, not a model, and every response says
-                  so. Add a provider key to get model-written code and critique.
-                </p>
+              <div className="tk-sunken mt-2 px-2 py-1.5 text-[10.5px] leading-relaxed">
+                Demo mode makes no model call. It runs the local design engine, inspector and
+                rules engine. Every response is labelled.
               </div>
             )}
 
-            {error ? <ErrorBanner message={error.message} detail={error.detail} /> : null}
+            {error ? <div className="mt-2"><ErrorBanner message={error.message} detail={error.detail} /></div> : null}
 
-            <div className="flex items-center gap-3">
-              <button type="button" onClick={save} disabled={saving} className="btn-primary">
-                {saving ? <Loader2 size={14} className="animate-spin" /> : <Lock size={13} />}
-                {saving ? "Saving" : "Save provider settings"}
+            <div className="mt-2 flex items-center gap-2 border-t border-line pt-1.5">
+              <button type="button" onClick={save} disabled={saving} className="btn btn-primary">
+                {saving ? <Spinner /> : null}
+                Save settings
               </button>
-              {saved ? (
-                <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.1em] text-moss">
-                  <Check size={11} /> Saved
-                </span>
-              ) : null}
+              {saved ? <span className="text-[10px] text-moss">Saved.</span> : null}
             </div>
-          </div>
+          </fieldset>
 
-          <div className="mt-8 border-t border-line pt-5">
-            <SectionLabel className="mb-1">Optional vision model</SectionLabel>
-            <p className="mb-3 text-xs leading-relaxed text-ink-muted">
-              Used only for the optional screenshot critique. Leave it disabled if you do not
-              want image data sent to a provider.
+          <fieldset className="tk-group">
+            <legend>Vision review (optional)</legend>
+            <p className="text-[10.5px] leading-snug text-ink-muted">
+              Used only for the screenshot critique in Review. Leave disabled to avoid sending
+              images to a provider.
             </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
               <Field label="Vision provider" htmlFor="vision-provider">
                 <select
                   id="vision-provider"
@@ -345,109 +312,88 @@ export function SettingsView({
                   value={visionModel}
                   onChange={(event) => setVisionModel(event.target.value)}
                   placeholder="model-id"
-                  className="field font-mono text-[12px]"
+                  className="field font-mono !text-[10.5px]"
                 />
               </Field>
             </div>
-          </div>
-        </section>
+          </fieldset>
+        </div>
 
-        <section className="space-y-6">
-          <div className="border border-line bg-canvas p-4">
-            <SectionLabel className="mb-2 flex items-center gap-2">
-              <Server size={11} /> Server
-            </SectionLabel>
-            <dl className="space-y-2 text-xs">
-              <div className="flex justify-between gap-4">
-                <dt className="label">Version</dt>
-                <dd className="font-mono text-[10.5px] text-ink-soft">{config?.version ?? "—"}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="label">Home</dt>
-                <dd className="break-all text-right font-mono text-[10px] text-ink-soft">
-                  {config?.home ?? "—"}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="label">Browser QA</dt>
-                <dd
-                  className={cx(
-                    "text-right font-mono text-[10px]",
-                    config?.browser.available ? "text-moss" : "text-ochre",
-                  )}
-                >
-                  {config?.browser.available ? "available" : "not installed"}
-                </dd>
-              </div>
-            </dl>
+        <div className="space-y-2">
+          <fieldset className="tk-group !mt-0">
+            <legend>Server</legend>
+            <div className="ledger-row">
+              <span className="text-[10.5px] text-ink-muted">Version</span>
+              <span className="font-mono text-[10.5px]">{config?.version ?? "—"}</span>
+            </div>
+            <div className="ledger-row">
+              <span className="text-[10.5px] text-ink-muted">Home</span>
+              <span className="break-all text-right font-mono text-[10px]">
+                {config?.home ?? "—"}
+              </span>
+            </div>
+            <div className="ledger-row">
+              <span className="text-[10.5px] text-ink-muted">Browser QA</span>
+              <span
+                className={cx(
+                  "text-[10.5px]",
+                  config?.browser.available ? "text-moss" : "text-ochre",
+                )}
+              >
+                {config?.browser.available ? "available" : "not installed"}
+              </span>
+            </div>
             {!config?.browser.available ? (
-              <p className="mt-2 border-t border-line pt-2 text-[11px] leading-relaxed text-ink-muted">
+              <p className="mt-1 text-[10px] leading-snug text-ink-muted">
                 {config?.browser.detail}
               </p>
             ) : null}
-          </div>
+          </fieldset>
 
-          <div className="border border-line bg-canvas p-4">
-            <SectionLabel className="mb-2">Allowed project roots</SectionLabel>
+          <fieldset className="tk-group">
+            <legend>Allowed project roots</legend>
             {config?.allowedRoots.map((root) => (
-              <div
-                key={root}
-                className="mb-1 break-all border-b border-line/60 pb-1 font-mono text-[10px] text-ink-muted last:border-0"
-              >
+              <div key={root} className="break-all border-b border-line/60 py-0.5 font-mono text-[10px] last:border-0">
                 {root}
               </div>
             ))}
-            <p className="mt-2 text-[10.5px] leading-snug text-ink-faint">
-              Change <code className="font-mono">ANTISLOP_ALLOWED_ROOTS</code> in the backend
-              environment to allow another directory. Paths outside these roots are rejected.
+            <p className="mt-1 text-[10px] leading-snug text-ink-muted">
+              Change ANTISLOP_ALLOWED_ROOTS in the backend environment to allow another
+              directory. Paths outside these roots are rejected.
             </p>
-          </div>
+          </fieldset>
 
-          <div className="border border-line bg-canvas p-4">
-            <SectionLabel className="mb-2 flex items-center gap-2">
-              <KeyRound size={11} /> Credential status
-            </SectionLabel>
-            <div className="space-y-1.5">
-              {config?.credentials.map((entry) => (
-                <div
-                  key={entry.provider}
-                  className="flex items-center justify-between border-b border-line/60 pb-1.5 text-xs last:border-0"
+          <fieldset className="tk-group">
+            <legend>Credential status</legend>
+            {config?.credentials.map((entry) => (
+              <div key={entry.provider} className="ledger-row">
+                <span className="font-mono text-[10.5px]">{entry.provider}</span>
+                <span
+                  className={cx(
+                    "text-[10px]",
+                    entry.hasKey ? "text-moss" : "text-ink-muted",
+                  )}
                 >
-                  <span className="font-mono text-[10.5px] text-ink-soft">
-                    {entry.provider}
-                  </span>
-                  <span
-                    className={cx(
-                      "font-mono text-[9px] uppercase tracking-[0.08em]",
-                      entry.hasKey ? "text-moss" : "text-ink-faint",
-                    )}
-                  >
-                    {entry.hasKey ? entry.source : "not set"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+                  {entry.hasKey ? entry.source : "not set"}
+                </span>
+              </div>
+            ))}
+          </fieldset>
 
-          <div className="border border-line bg-canvas p-4">
-            <SectionLabel className="mb-2 flex items-center gap-2">
-              <ShieldCheck size={11} /> Security notes
-            </SectionLabel>
-            <ul className="space-y-1.5 text-[11px] leading-relaxed text-ink-muted">
-              <li>Keys are accepted only by the backend and never returned to the browser.</li>
-              <li>
-                Credentials live in <code className="font-mono">{config?.home}/credentials.json</code>{" "}
-                with mode 0600.
-              </li>
-              <li>Project paths must sit inside an allowed root; traversal is rejected.</li>
+          <fieldset className="tk-group">
+            <legend>Security notes</legend>
+            <ul className="list-disc space-y-0.5 pl-4 text-[10px] leading-snug text-ink-muted">
+              <li>Keys are accepted by the backend only and never returned here.</li>
+              <li>Credentials live in the AntiSlop home with mode 0600.</li>
+              <li>Project paths must sit inside an allowed root.</li>
               <li>No shell command is executed on your behalf.</li>
-              <li>Writes require an explicit approval flag and are limited to .antislop.</li>
+              <li>Writes require an explicit approval and stay inside .antislop.</li>
             </ul>
-          </div>
+          </fieldset>
 
-          <div className="border border-line bg-canvas p-4">
-            <SectionLabel className="mb-2">Environment variables</SectionLabel>
-            <div className="space-y-1.5 font-mono text-[9.5px] leading-relaxed text-ink-muted">
+          <fieldset className="tk-group">
+            <legend>Environment variables</legend>
+            <div className="max-h-64 space-y-0.5 overflow-y-auto font-mono text-[9.5px]">
               {[
                 ["ANTISLOP_PROVIDER", "demo | opencode | openai | anthropic | deepseek | gemini | custom"],
                 ["ANTISLOP_MODEL", "model id"],
@@ -459,17 +405,17 @@ export function SettingsView({
                 ["ANTISLOP_OPENCODE_URL", "http://127.0.0.1:4096"],
                 ["ANTISLOP_BROWSER_QA", "0 disables Playwright"],
               ].map(([name, description]) => (
-                <div key={name} className="flex flex-col border-b border-line/60 pb-1 last:border-0">
-                  <span className="text-ink-soft">{name}</span>
-                  <span className="text-ink-faint">{description}</span>
+                <div key={name} className="border-b border-line/60 pb-0.5">
+                  <div>{name}</div>
+                  <div className="text-ink-muted">{description}</div>
                 </div>
               ))}
             </div>
-            <div className="mt-2">
-              <CopyButton value="cp .env.example .env" label="Copy setup" />
+            <div className="mt-1.5">
+              <CopyButton value="cp .env.example .env" label="Copy setup command" />
             </div>
-          </div>
-        </section>
+          </fieldset>
+        </div>
       </div>
     </div>
   );
