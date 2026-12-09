@@ -1,0 +1,31 @@
+name: antislop
+
+services:
+  antislop:
+    build:
+      context: .
+    image: antislop:local
+    restart: unless-stopped
+    init: true
+    ports:
+      # Keep the app off the public interface. Nginx or an SSH tunnel reaches it.
+      - "127.0.0.1:4320:4319"
+    environment:
+      ANTISLOP_HOST: 0.0.0.0
+      ANTISLOP_PORT: 4319
+      ANTISLOP_HOME: /data/antislop
+      ANTISLOP_ALLOWED_ROOTS: /srv/projects
+      ANTISLOP_BROWSER_QA: "0"
+    env_file:
+      - .env
+    volumes:
+      - antislop-home:/data/antislop
+      # Mount the parent directory that already contains your projects.
+      - ${ANTISLOP_PROJECTS_DIR:-/srv/projects}:/srv/projects
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  antislop-home:

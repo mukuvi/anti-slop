@@ -1,0 +1,23 @@
+[Unit]
+Description=AntiSlop design review workstation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=antislop
+Group=antislop
+WorkingDirectory=/opt/antislop
+EnvironmentFile=/etc/antislop.env
+ExecStart=/usr/bin/node packages/backend/dist/index.js
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=8192
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/antislop /srv/projects
+
+[Install]
+WantedBy=multi-user.target

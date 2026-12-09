@@ -169,6 +169,7 @@ caller passes `apply: true` **and** `approved: true`.
 - [Design intelligence and the anti-slop engine](docs/design-intelligence.md)
 - [Security model](docs/security.md)
 - [HTTP API](docs/api.md)
+- [Deploy on Oracle Cloud](docs/oracle.md)
 - [Environment variables](.env.example)
 
 ## Example

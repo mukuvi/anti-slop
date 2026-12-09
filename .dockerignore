@@ -1,0 +1,17 @@
+.git
+.gitignore
+node_modules
+**/node_modules
+**/dist
+coverage
+playwright-report
+test-results
+*.log
+.env
+.env.*
+!.env.example
+**/.antislop/credentials.json
+**/.antislop/screenshots
+docs
+tests
+examples
